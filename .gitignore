@@ -1,0 +1,12 @@
+## Visual Studio & .NET
+.vs/
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+packages/
+*.user
+*.suo
+*.cache
+*.pdb
+*.nupkg
