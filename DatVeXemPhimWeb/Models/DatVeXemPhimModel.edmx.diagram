@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="3.0" xmlns:edmx="http://schemas.microsoft.com/ado/2009/11/edmx">
+ <!-- EF Designer content (DO NOT EDIT MANUALLY BELOW HERE) -->
+  <edmx:Designer xmlns="http://schemas.microsoft.com/ado/2009/11/edmx">
+    <!-- Diagram content (shape and connector positions) -->
+    <edmx:Diagrams>
+      <Diagram DiagramId="5117236f853d44a59f0eb2fe76860fa5" Name="Diagram1" ZoomLevel="54">
+        <EntityTypeShape EntityType="DatVeXemPhimModel.ChiTietCombo" Width="1.5" PointX="12.75" PointY="5.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="DatVeXemPhimModel.ChiTietDatGhe" Width="1.5" PointX="7.5" PointY="8.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="DatVeXemPhimModel.Combo" Width="1.5" PointX="10.5" PointY="2.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="DatVeXemPhimModel.DonDatVe" Width="1.5" PointX="10.5" PointY="6.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="DatVeXemPhimModel.Ghe" Width="1.5" PointX="5.25" PointY="7.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="DatVeXemPhimModel.Phim" Width="1.5" PointX="3" PointY="2.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="DatVeXemPhimModel.PhongChieu" Width="1.5" PointX="3" PointY="7.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="DatVeXemPhimModel.Rap" Width="1.5" PointX="0.75" PointY="9.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="DatVeXemPhimModel.SuatChieu" Width="1.5" PointX="5.25" PointY="2.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="DatVeXemPhimModel.SuatChieuGhe" Width="1.5" PointX="7.5" PointY="5.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="DatVeXemPhimModel.TaiKhoan" Width="1.5" PointX="3" PointY="10.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="DatVeXemPhimModel.ThanhToan" Width="1.5" PointX="12.75" PointY="9.125" IsExpanded="true" />
+        <AssociationConnector Association="DatVeXemPhimModel.FK__ChiTietCo__MaCom__08B54D69" ManuallyRouted="false" />
+        <AssociationConnector Association="DatVeXemPhimModel.FK__ChiTietCo__MaDon__07C12930" ManuallyRouted="false" />
+        <AssociationConnector Association="DatVeXemPhimModel.FK__ChiTietDa__MaDon__7B5B524B" ManuallyRouted="false" />
+        <AssociationConnector Association="DatVeXemPhimModel.FK__ChiTietDa__MaGhe__7C4F7684" ManuallyRouted="false" />
+        <AssociationConnector Association="DatVeXemPhimModel.FK__ChiTietDa__MaNha__7E37BEF6" ManuallyRouted="false" />
+        <AssociationConnector Association="DatVeXemPhimModel.FK__DonDatVe__MaSuat__6B24EA82" ManuallyRouted="false" />
+        <AssociationConnector Association="DatVeXemPhimModel.FK__DonDatVe__MaTaiK__6A30C649" ManuallyRouted="false" />
+        <AssociationConnector Association="DatVeXemPhimModel.FK__ThanhToan__MaDon__0E6E26BF" ManuallyRouted="false" />
+        <AssociationConnector Association="DatVeXemPhimModel.FK__Ghe__MaPhong__5CD6CB2B" ManuallyRouted="false" />
+        <AssociationConnector Association="DatVeXemPhimModel.FK__SuatChieu__MaGhe__74AE54BC" ManuallyRouted="false" />
+        <AssociationConnector Association="DatVeXemPhimModel.FK__SuatChieu__MaPhi__619B8048" ManuallyRouted="false" />
+        <AssociationConnector Association="DatVeXemPhimModel.FK__PhongChie__MaRap__59063A47" ManuallyRouted="false" />
+        <AssociationConnector Association="DatVeXemPhimModel.FK__SuatChieu__MaPho__628FA481" ManuallyRouted="false" />
+        <AssociationConnector Association="DatVeXemPhimModel.FK__TaiKhoan__MaRap__4E88ABD4" ManuallyRouted="false" />
+        <AssociationConnector Association="DatVeXemPhimModel.FK__SuatChieu__MaSua__73BA3083" ManuallyRouted="false" />
+      </Diagram>
+    </edmx:Diagrams>
+  </edmx:Designer>
+</edmx:Edmx>

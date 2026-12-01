@@ -1,0 +1,225 @@
+﻿@model DatVeXemPhimWeb.Controllers.TrangQuanTriLichChieu
+@using System.Globalization
+@{
+    ViewBag.Title = "Quản trị phim và lịch chiếu";
+    var thongBao = TempData["ThongBaoQuanTri"] as string;
+    var vi = CultureInfo.GetCultureInfo("vi-VN");
+}
+<h2>Quản trị phim và lịch chiếu</h2>
+@if (!string.IsNullOrWhiteSpace(thongBao))
+{
+    <p class="alert alert-info" role="status">@thongBao</p>
+}
+<div class="row">
+    <section class="col-md-6">
+        <h3>Thêm phim</h3>
+        @using (Html.BeginForm("ThemPhim", "QuanTriLichChieu", FormMethod.Post))
+        {
+            @Html.AntiForgeryToken()
+
+            <div class="form-group">
+                <label for="tenPhim">Tên phim</label>
+                <input id="tenPhim" name="tenPhim" class="form-control"
+                       maxlength="150" required />
+            </div>
+
+            <div class="form-group">
+                <label for="theLoai">Thể loại</label>
+                <input id="theLoai" name="theLoai" class="form-control"
+                       maxlength="150" required />
+            </div>
+
+            <div class="form-group">
+                <label for="thoiLuongPhut">Thời lượng (phút)</label>
+                <input id="thoiLuongPhut" name="thoiLuongPhut" type="number"
+                       min="1" max="300" class="form-control" required />
+            </div>
+
+            <div class="form-group">
+                <label for="ngayKhoiChieu">Ngày khởi chiếu</label>
+                <input id="ngayKhoiChieu" name="ngayKhoiChieu" type="date"
+                       class="form-control" required />
+            </div>
+
+            <div class="form-group">
+                <label for="daoDien">Đạo diễn</label>
+                <input id="daoDien" name="daoDien" class="form-control" maxlength="150" />
+            </div>
+
+            <div class="form-group">
+                <label for="dienVien">Diễn viên</label>
+                <input id="dienVien" name="dienVien" class="form-control" maxlength="500" />
+            </div>
+
+            <div class="form-group">
+                <label for="moTa">Mô tả</label>
+                <textarea id="moTa" name="moTa" class="form-control" maxlength="1000"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="linkTrailer">Link trailer HTTPS</label>
+                <input id="linkTrailer" name="linkTrailer" type="url"
+                       class="form-control" maxlength="500" />
+            </div>
+
+            <div class="form-group">
+                <label for="anhPoster">Tên file poster trong Content/Images</label>
+                <input id="anhPoster" name="anhPoster" class="form-control"
+                       maxlength="150" placeholder="ten-phim.jpg" />
+            </div>
+            <button type="submit" class="btn btn-default">Thêm phim</button>
+        }
+    </section>
+    <section class="col-md-6">
+        <h3>Mở suất chiếu</h3>
+        @if (Model.Phim.Count == 0 || Model.Phong.Count == 0)
+        {
+            <p>Cần có phim và ít nhất một phòng đã bố trí ghế.</p>
+        }
+        else
+        {
+            using (Html.BeginForm("ThemSuat", "QuanTriLichChieu", FormMethod.Post))
+            {
+                @Html.AntiForgeryToken()
+
+                <div class="form-group">
+                    <label for="maPhim">Phim</label>
+                    <select id="maPhim" name="maPhim" class="form-control" required>
+                        <option value="">Chọn phim</option>
+                        @foreach (var phim in Model.Phim)
+                        {
+                            <option value="@phim.Ma">@phim.Ten</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="maPhong">Rạp và phòng</label>
+                    <select id="maPhong" name="maPhong" class="form-control" required>
+                        <option value="">Chọn phòng</option>
+                        @foreach (var phong in Model.Phong)
+                        {
+                            <option value="@phong.Ma">@phong.Ten</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="batDauLuc">Ngày và giờ bắt đầu</label>
+                    <input id="batDauLuc" name="batDauLuc" type="datetime-local"
+                           class="form-control" required />
+                </div>
+
+                <div class="form-group">
+                    <label for="giaVeThuong">Giá ghế thường (đ)</label>
+                    <input id="giaVeThuong" name="giaVeThuong" type="number"
+                           min="1" step="1" class="form-control" required />
+                </div>
+
+                <div class="form-group">
+                    <label for="giaVeVIP">Giá ghế VIP (đ)</label>
+                    <input id="giaVeVIP" name="giaVeVIP" type="number"
+                           min="1" step="1" class="form-control" required />
+                </div>
+
+                <button type="submit" class="btn btn-primary">Mở suất chiếu</button>
+            }
+        }
+    </section>
+</div>
+<h3>Suất chiếu sắp tới</h3>
+@if (Model.Suat.Count == 0)
+{
+    <p>Chưa có suất chiếu sắp tới.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    <th>Mã suất</th>
+                    <th>Phim và phòng</th>
+                    <th>Khung giờ</th>
+                    <th>Giá thường / VIP</th>
+                    <th>Sơ đồ ghế</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var suat in Model.Suat)
+                {
+                    <tr>
+                        <td>@suat.MaSuatChieu</td>
+                        <td>
+                            @suat.TenPhim
+                            <div>@suat.TenRap · @suat.TenPhong</div>
+                        </td>
+                        <td>
+                            @(suat.BatDauLuc.ToString("dd/MM/yyyy HH:mm", vi))
+                            – @(suat.KetThucLuc.ToString("dd/MM/yyyy HH:mm", vi))
+                        </td>
+                        <td>
+                            @using (Html.BeginForm("CapNhatSuat", "QuanTriLichChieu",
+new { id = suat.MaSuatChieu, trang = Model.Trang }, FormMethod.Post, null))
+                            {
+                                @Html.AntiForgeryToken()
+
+                                <div class="form-group">
+                                    <label for="gia-thuong-@suat.MaSuatChieu">Giá thường (đ)</label>
+                                    <input id="gia-thuong-@suat.MaSuatChieu"
+                                           name="giaVeThuong" type="number" min="1" step="1"
+                                           value="@(suat.GiaVeThuong.ToString("0",
+                       CultureInfo.InvariantCulture))"
+                                           class="form-control input-sm" required />
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="gia-vip-@suat.MaSuatChieu">Giá VIP (đ)</label>
+                                    <input id="gia-vip-@suat.MaSuatChieu"
+                                           name="giaVeVIP" type="number" min="1" step="1"
+                                           value="@(suat.GiaVeVIP.ToString("0",
+                       CultureInfo.InvariantCulture))"
+                                           class="form-control input-sm" required />
+                                </div>
+
+                                <button type="submit" class="btn btn-primary btn-sm">Lưu giá</button>
+                            }
+                            @using (Html.BeginForm("CapNhatSuat", "QuanTriLichChieu",
+new { id = suat.MaSuatChieu, trang = Model.Trang }, FormMethod.Post,
+new { style = "margin-top:8px;" }))
+                            {
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="dongSuat" value="true" />
+                                <button type="submit" class="btn btn-danger btn-sm"
+                                        onclick="return confirm('Đóng mở bán suất chiếu này?');">
+                                    Đóng suất
+                                </button>
+                            }
+                        </td>
+                        <td>
+                            @Html.ActionLink("Xem ghế", "Index", "SoDoGhe",
+                                new { id = suat.MaSuatChieu },
+                                new { @class = "btn btn-default btn-sm" })
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+@if (Model.Trang > 1 || Model.CoTrangSau)
+{
+    <nav aria-label="Phân trang suất chiếu">
+        @if (Model.Trang > 1)
+        {
+            @Html.ActionLink("Trang trước", "Index", new { trang = Model.Trang - 1 },
+                new { @class = "btn btn-default" })
+        }
+        <span>Trang @Model.Trang</span>
+        @if (Model.CoTrangSau)
+        {
+            @Html.ActionLink("Trang sau", "Index", new { trang = Model.Trang + 1 },
+                new { @class = "btn btn-default" })
+        }
+    </nav>
+}

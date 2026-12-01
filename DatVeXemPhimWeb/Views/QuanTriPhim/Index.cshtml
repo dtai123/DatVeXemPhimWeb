@@ -1,0 +1,93 @@
+﻿@model DatVeXemPhimWeb.Controllers.TrangQuanTriPhim
+@{
+    ViewBag.Title = "Quản lý thông tin phim";
+    var phim = Model.PhimDangSua;
+    var thongBao = TempData["ThongBaoQuanTriPhim"] as string;
+}
+<h2>Quản lý thông tin phim</h2>
+@if (!string.IsNullOrWhiteSpace(thongBao))
+{
+    <p class="alert alert-success" role="status">@thongBao</p>
+}
+<p>
+    @Html.ActionLink("Thêm phim và mở suất", "Index", "QuanTriLichChieu",
+        null, new { @class = "btn btn-default" })
+</p>
+@using (Html.BeginForm("Index", "QuanTriPhim", FormMethod.Get))
+{
+    <div class="form-group">
+        <label for="phim-can-sua">Phim cần sửa</label>
+        <select id="phim-can-sua" name="id" class="form-control" required>
+            <option value="">Chọn phim</option>
+            @foreach (var muc in Model.DanhSachPhim)
+            {
+                <option value="@muc.MaPhim"
+                        selected="@(phim != null && phim.MaPhim == muc.MaPhim)">
+                    @muc.TenPhim
+                </option>
+            }
+        </select>
+    </div>
+    <button type="submit" class="btn btn-default">Mở thông tin phim</button>
+}
+@if (phim != null)
+{
+    <hr />
+    <h3>Sửa phim số @phim.MaPhim</h3>
+
+    @Html.ValidationSummary(false, "", new { @class = "text-danger" })
+
+    using (Html.BeginForm("Luu", "QuanTriPhim", FormMethod.Post))
+    {
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="MaPhim" value="@phim.MaPhim" />
+
+        <div class="row">
+            <div class="col-sm-6 form-group">
+                <label for="ten-phim-sua">Tên phim</label>
+                <input id="ten-phim-sua" name="TenPhim" value="@phim.TenPhim"
+                       class="form-control" maxlength="150" required />
+            </div>
+            <div class="col-sm-6 form-group">
+                <label for="the-loai-sua">Thể loại</label>
+                <input id="the-loai-sua" name="TheLoai" value="@phim.TheLoai"
+                       class="form-control" maxlength="150" required />
+            </div>
+            <div class="col-sm-6 form-group">
+                <label for="dao-dien-sua">Đạo diễn</label>
+                <input id="dao-dien-sua" name="DaoDien" value="@phim.DaoDien"
+                       class="form-control" maxlength="150" />
+            </div>
+            <div class="col-sm-6 form-group">
+                <label for="dien-vien-sua">Diễn viên</label>
+                <input id="dien-vien-sua" name="DienVien" value="@phim.DienVien"
+                       class="form-control" maxlength="500" />
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="mo-ta-sua">Mô tả phim</label>
+            <textarea id="mo-ta-sua" name="MoTa" rows="4"
+                      class="form-control" maxlength="1000">
+                @phim.MoTa
+                </textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="trailer-sua">Link trailer HTTPS</label>
+                <input id="trailer-sua" name="LinkTrailer" type="url"
+                       value="@phim.LinkTrailer" class="form-control" maxlength="500" />
+            </div>
+
+            <div class="form-group">
+                <label for="poster-sua">Tên file poster trong Content/Images</label>
+                <input id="poster-sua" name="AnhPoster" value="@phim.AnhPoster"
+                       class="form-control" maxlength="150" />
+            </div>
+
+            <button type="submit" class="btn btn-primary">Lưu thông tin</button>
+
+            @Html.ActionLink("Xem trang chi tiết", "ChiTiet", "Phim",
+            new { id = phim.MaPhim }, new { @class = "btn btn-default" })
+    }
+}

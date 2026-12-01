@@ -1,0 +1,156 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Mapping Space="C-S" xmlns="http://schemas.microsoft.com/ado/2009/11/mapping/cs">
+  <EntityContainerMapping StorageEntityContainer="DatVeXemPhimModelStoreContainer" CdmEntityContainer="DatVeXemPhimEntities">
+    <EntitySetMapping Name="ChiTietComboes">
+      <EntityTypeMapping TypeName="DatVeXemPhimModel.ChiTietCombo">
+        <MappingFragment StoreEntitySet="ChiTietCombo">
+          <ScalarProperty Name="MaDonDatVe" ColumnName="MaDonDatVe" />
+          <ScalarProperty Name="MaCombo" ColumnName="MaCombo" />
+          <ScalarProperty Name="SoLuong" ColumnName="SoLuong" />
+          <ScalarProperty Name="DonGiaLucDat" ColumnName="DonGiaLucDat" />
+        </MappingFragment>
+      </EntityTypeMapping>
+    </EntitySetMapping>
+    <EntitySetMapping Name="ChiTietDatGhes">
+      <EntityTypeMapping TypeName="DatVeXemPhimModel.ChiTietDatGhe">
+        <MappingFragment StoreEntitySet="ChiTietDatGhe">
+          <ScalarProperty Name="MaChiTietDatGhe" ColumnName="MaChiTietDatGhe" />
+          <ScalarProperty Name="MaDonDatVe" ColumnName="MaDonDatVe" />
+          <ScalarProperty Name="MaGhe" ColumnName="MaGhe" />
+          <ScalarProperty Name="DonGiaLucDat" ColumnName="DonGiaLucDat" />
+          <ScalarProperty Name="MaTraCuu" ColumnName="MaTraCuu" />
+          <ScalarProperty Name="PhatHanhLuc" ColumnName="PhatHanhLuc" />
+          <ScalarProperty Name="SoatLuc" ColumnName="SoatLuc" />
+          <ScalarProperty Name="MaNhanVienSoat" ColumnName="MaNhanVienSoat" />
+        </MappingFragment>
+      </EntityTypeMapping>
+    </EntitySetMapping>
+    <EntitySetMapping Name="Comboes">
+      <EntityTypeMapping TypeName="DatVeXemPhimModel.Combo">
+        <MappingFragment StoreEntitySet="Combo">
+          <ScalarProperty Name="MaCombo" ColumnName="MaCombo" />
+          <ScalarProperty Name="TenCombo" ColumnName="TenCombo" />
+          <ScalarProperty Name="MoTa" ColumnName="MoTa" />
+          <ScalarProperty Name="GiaHienHanh" ColumnName="GiaHienHanh" />
+          <ScalarProperty Name="TrangThai" ColumnName="TrangThai" />
+        </MappingFragment>
+      </EntityTypeMapping>
+    </EntitySetMapping>
+    <EntitySetMapping Name="DonDatVes">
+      <EntityTypeMapping TypeName="DatVeXemPhimModel.DonDatVe">
+        <MappingFragment StoreEntitySet="DonDatVe">
+          <ScalarProperty Name="MaDonDatVe" ColumnName="MaDonDatVe" />
+          <ScalarProperty Name="MaTaiKhoan" ColumnName="MaTaiKhoan" />
+          <ScalarProperty Name="MaSuatChieu" ColumnName="MaSuatChieu" />
+          <ScalarProperty Name="TongTien" ColumnName="TongTien" />
+          <ScalarProperty Name="TrangThaiDon" ColumnName="TrangThaiDon" />
+          <ScalarProperty Name="TaoLuc" ColumnName="TaoLuc" />
+          <ScalarProperty Name="XacNhanLuc" ColumnName="XacNhanLuc" />
+          <ScalarProperty Name="HuyLuc" ColumnName="HuyLuc" />
+        </MappingFragment>
+      </EntityTypeMapping>
+    </EntitySetMapping>
+    <EntitySetMapping Name="Ghes">
+      <EntityTypeMapping TypeName="DatVeXemPhimModel.Ghe">
+        <MappingFragment StoreEntitySet="Ghe">
+          <ScalarProperty Name="MaGhe" ColumnName="MaGhe" />
+          <ScalarProperty Name="MaPhong" ColumnName="MaPhong" />
+          <ScalarProperty Name="HangGhe" ColumnName="HangGhe" />
+          <ScalarProperty Name="SoGhe" ColumnName="SoGhe" />
+          <ScalarProperty Name="LoaiGhe" ColumnName="LoaiGhe" />
+        </MappingFragment>
+      </EntityTypeMapping>
+    </EntitySetMapping>
+    <EntitySetMapping Name="Phims">
+      <EntityTypeMapping TypeName="DatVeXemPhimModel.Phim">
+        <MappingFragment StoreEntitySet="Phim">
+          <ScalarProperty Name="AnhPoster" ColumnName="AnhPoster" />
+          <ScalarProperty Name="NamPhatHanh" ColumnName="NamPhatHanh" />
+          <ScalarProperty Name="MaPhim" ColumnName="MaPhim" />
+          <ScalarProperty Name="TenPhim" ColumnName="TenPhim" />
+          <ScalarProperty Name="TheLoai" ColumnName="TheLoai" />
+          <ScalarProperty Name="MoTa" ColumnName="MoTa" />
+          <ScalarProperty Name="ThoiLuongPhut" ColumnName="ThoiLuongPhut" />
+          <ScalarProperty Name="DaoDien" ColumnName="DaoDien" />
+          <ScalarProperty Name="DienVien" ColumnName="DienVien" />
+          <ScalarProperty Name="LinkTrailer" ColumnName="LinkTrailer" />
+          <ScalarProperty Name="NgayKhoiChieu" ColumnName="NgayKhoiChieu" />
+          <ScalarProperty Name="TrangThai" ColumnName="TrangThai" />
+        </MappingFragment>
+      </EntityTypeMapping>
+    </EntitySetMapping>
+    <EntitySetMapping Name="PhongChieux">
+      <EntityTypeMapping TypeName="DatVeXemPhimModel.PhongChieu">
+        <MappingFragment StoreEntitySet="PhongChieu">
+          <ScalarProperty Name="MaPhong" ColumnName="MaPhong" />
+          <ScalarProperty Name="MaRap" ColumnName="MaRap" />
+          <ScalarProperty Name="TenPhong" ColumnName="TenPhong" />
+        </MappingFragment>
+      </EntityTypeMapping>
+    </EntitySetMapping>
+    <EntitySetMapping Name="Raps">
+      <EntityTypeMapping TypeName="DatVeXemPhimModel.Rap">
+        <MappingFragment StoreEntitySet="Rap">
+          <ScalarProperty Name="MaRap" ColumnName="MaRap" />
+          <ScalarProperty Name="TenRap" ColumnName="TenRap" />
+          <ScalarProperty Name="DiaChi" ColumnName="DiaChi" />
+        </MappingFragment>
+      </EntityTypeMapping>
+    </EntitySetMapping>
+    <EntitySetMapping Name="SuatChieux">
+      <EntityTypeMapping TypeName="DatVeXemPhimModel.SuatChieu">
+        <MappingFragment StoreEntitySet="SuatChieu">
+          <ScalarProperty Name="MaSuatChieu" ColumnName="MaSuatChieu" />
+          <ScalarProperty Name="MaPhim" ColumnName="MaPhim" />
+          <ScalarProperty Name="MaPhong" ColumnName="MaPhong" />
+          <ScalarProperty Name="BatDauLuc" ColumnName="BatDauLuc" />
+          <ScalarProperty Name="KetThucLuc" ColumnName="KetThucLuc" />
+          <ScalarProperty Name="GiaVeThuong" ColumnName="GiaVeThuong" />
+          <ScalarProperty Name="GiaVeVIP" ColumnName="GiaVeVIP" />
+          <ScalarProperty Name="TrangThai" ColumnName="TrangThai" />
+        </MappingFragment>
+      </EntityTypeMapping>
+    </EntitySetMapping>
+    <EntitySetMapping Name="SuatChieuGhes">
+      <EntityTypeMapping TypeName="DatVeXemPhimModel.SuatChieuGhe">
+        <MappingFragment StoreEntitySet="SuatChieuGhe">
+          <ScalarProperty Name="MaSuatChieu" ColumnName="MaSuatChieu" />
+          <ScalarProperty Name="MaGhe" ColumnName="MaGhe" />
+          <ScalarProperty Name="MaDonDatVe" ColumnName="MaDonDatVe" />
+          <ScalarProperty Name="TrangThai" ColumnName="TrangThai" />
+          <ScalarProperty Name="HetHanGiuLuc" ColumnName="HetHanGiuLuc" />
+        </MappingFragment>
+      </EntityTypeMapping>
+    </EntitySetMapping>
+    <EntitySetMapping Name="TaiKhoans">
+      <EntityTypeMapping TypeName="DatVeXemPhimModel.TaiKhoan">
+        <MappingFragment StoreEntitySet="TaiKhoan">
+          <ScalarProperty Name="MaTaiKhoan" ColumnName="MaTaiKhoan" />
+          <ScalarProperty Name="TenDangNhap" ColumnName="TenDangNhap" />
+          <ScalarProperty Name="Email" ColumnName="Email" />
+          <ScalarProperty Name="VaiTro" ColumnName="VaiTro" />
+          <ScalarProperty Name="MaRap" ColumnName="MaRap" />
+          <ScalarProperty Name="TrangThai" ColumnName="TrangThai" />
+        </MappingFragment>
+      </EntityTypeMapping>
+    </EntitySetMapping>
+    <EntitySetMapping Name="ThanhToans">
+      <EntityTypeMapping TypeName="DatVeXemPhimModel.ThanhToan">
+        <MappingFragment StoreEntitySet="ThanhToan">
+          <ScalarProperty Name="MaThanhToan" ColumnName="MaThanhToan" />
+          <ScalarProperty Name="MaDonDatVe" ColumnName="MaDonDatVe" />
+          <ScalarProperty Name="MaThamChieu" ColumnName="MaThamChieu" />
+          <ScalarProperty Name="MaGiaoDichCong" ColumnName="MaGiaoDichCong" />
+          <ScalarProperty Name="SoTien" ColumnName="SoTien" />
+          <ScalarProperty Name="TrangThaiThanhToan" ColumnName="TrangThaiThanhToan" />
+          <ScalarProperty Name="DungXacNhanDon" ColumnName="DungXacNhanDon" />
+          <ScalarProperty Name="TaoLuc" ColumnName="TaoLuc" />
+          <ScalarProperty Name="XacNhanLuc" ColumnName="XacNhanLuc" />
+          <ScalarProperty Name="TrangThaiHoanTien" ColumnName="TrangThaiHoanTien" />
+          <ScalarProperty Name="SoTienHoanDaXacNhan" ColumnName="SoTienHoanDaXacNhan" />
+          <ScalarProperty Name="HoanTienLuc" ColumnName="HoanTienLuc" />
+        </MappingFragment>
+      </EntityTypeMapping>
+    </EntitySetMapping>
+  </EntityContainerMapping>
+</Mapping>

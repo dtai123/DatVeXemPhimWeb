@@ -1,0 +1,147 @@
+﻿@model System.Collections.Generic.List<DatVeXemPhimWeb.Controllers.DongXacNhanDon>
+@using System.Globalization
+@using System.Linq
+@{
+    ViewBag.Title = "Xác nhận đơn đặt vé";
+    var don = Model[0];
+    var giayConLai = Model.Min(g => g.GiayConLai);
+    var tienVe = Model.Sum(g => g.DonGiaLucDat);
+    var tienCombo = don.TongTien - tienVe;
+    var vanHoa = CultureInfo.GetCultureInfo("vi-VN");
+    var thongBao = TempData["ThongBaoKetQuaThanhToan"] as string;
+    var dangCho = don.TrangThaiDon == 0 && don.DangChoThanhToan;
+}
+<h2>Xác nhận đơn đặt vé</h2>
+@if (!dangCho && !string.IsNullOrWhiteSpace(thongBao))
+{
+    <p class="alert alert-info" role="status">@thongBao</p>
+}
+<dl class="dl-horizontal">
+    <dt>Mã đơn</dt>
+    <dd>@don.MaDonDatVe</dd>
+    <dt>Phim</dt>
+    <dd>@don.TenPhim</dd>
+    <dt>Rạp</dt>
+    <dd>@don.TenRap</dd>
+    <dt>Phòng</dt>
+    <dd>@don.TenPhong</dd>
+    <dt>Giờ chiếu</dt>
+    <dd>@(don.BatDauLuc.ToString("HH:mm - dd/MM/yyyy", vanHoa))</dd>
+</dl>
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Ghế</th>
+            <th>Giá vé</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var ghe in Model)
+        {
+            <tr>
+                <td>@(ghe.HangGhe + ghe.SoGhe)</td>
+                <td>@(ghe.DonGiaLucDat.ToString("N0", vanHoa)) đ</td>
+            </tr>
+        }
+    </tbody>
+</table>
+<p>Tiền vé <strong>@(tienVe.ToString("N0", vanHoa)) đ</strong></p>
+<p>Tiền combo <strong>@(tienCombo.ToString("N0", vanHoa)) đ</strong></p>
+<p>Tổng đơn <strong>@(don.TongTien.ToString("N0", vanHoa)) đ</strong></p>
+@if (don.TrangThaiDon == 1)
+{
+    <p class="alert alert-success">Đơn đã thanh toán.</p>
+
+    <p>
+        @Html.ActionLink("Xem vé điện tử", "Index", "VeDienTu",
+            new { id = don.MaDonDatVe }, new { @class = "btn btn-primary" })
+    </p>
+}
+else if (don.TrangThaiDon == 2)
+{
+    <p class="alert alert-warning">Đơn đã hủy.</p>
+}
+else if (dangCho)
+{
+    <p class="alert alert-info" role="status">
+        Đang chờ VNPAY xác nhận giao dịch. Nếu đã xác nhận OTP, hãy kiểm tra
+        trạng thái trước khi thanh toán cho một đơn khác.
+    </p>
+    <p>
+        @Html.ActionLink("Kiểm tra lại trạng thái", "XacNhan", "SoDoGhe",
+            new { id = don.MaDonDatVe }, new { @class = "btn btn-default" })
+    </p>
+    if (giayConLai > 0)
+    {
+        <p id="hold-status" class="alert alert-info" data-pending="true">
+            Thời gian giữ ghế còn lại
+            <strong id="hold-countdown" data-seconds="@giayConLai"></strong>
+        </p>
+    }
+    else
+    {
+        <p class="alert alert-warning">Lượt giữ ghế đã hết hạn. Kết quả giao dịch vẫn đang chờ xác nhận.</p>
+    }
+}
+else if (giayConLai > 0)
+{
+    <p id="hold-status" class="alert alert-info">
+        Thời gian giữ ghế còn lại
+        <strong id="hold-countdown" data-seconds="@giayConLai"></strong>
+    </p>
+    <div id="booking-actions">
+        @Html.ActionLink("Thanh toán", "Index", "ComboDatVe",
+            new { id = don.MaDonDatVe }, new { @class = "btn btn-primary" })
+
+        @using (Html.BeginForm("HuyLuotGiu", "HuyDonDatVe",
+                new { id = don.MaDonDatVe }, FormMethod.Post,
+                new { style = "display:inline-block" }))
+        {
+            @Html.AntiForgeryToken()
+            <button type="submit" class="btn btn-default"
+                    onclick="return confirm('Hủy lượt giữ và trả toàn bộ ghế? Nếu đã mở VNPAY, hãy dừng thanh toán trên cổng.');">
+                Hủy lượt giữ ghế
+            </button>
+        }
+    </div>
+}
+else
+{
+    <p class="alert alert-warning">
+        Lượt giữ ghế đã hết hạn. Bạn có thể chọn ghế lại.
+    </p>
+}
+<p style="margin-top: 15px;">
+    @Html.ActionLink("Về sơ đồ ghế", "Index", "SoDoGhe",
+        new { id = don.MaSuatChieu }, new { @class = "btn btn-default" })
+</p>
+<script>
+    (function () {
+        var clock = document.getElementById('hold-countdown');
+        if (!clock) return;
+
+        var deadline = Date.now() +
+            Number(clock.getAttribute('data-seconds')) * 1000;
+
+        function tick() {
+            var left = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+
+            if (left === 0) {
+                var status = document.getElementById('hold-status');
+                status.className = 'alert alert-warning';
+                status.textContent = status.getAttribute('data-pending') === 'true'
+                    ? 'Lượt giữ ghế đã hết hạn. Kết quả giao dịch vẫn đang chờ xác nhận.'
+                    : 'Lượt giữ ghế đã hết hạn. Bạn có thể chọn ghế lại.';
+                var actions = document.getElementById('booking-actions');
+                if (actions) actions.hidden = true;
+                return;
+            }
+
+            clock.textContent = ('0' + Math.floor(left / 60)).slice(-2)
+                + ':' + ('0' + left % 60).slice(-2);
+            window.setTimeout(tick, 250);
+        }
+
+        tick();
+    })();
+</script>

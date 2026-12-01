@@ -1,0 +1,123 @@
+﻿@model DatVeXemPhimWeb.Controllers.DonChonCombo
+@using System.Globalization
+@{
+    ViewBag.Title = "Chọn bắp nước";
+    var vanHoa = CultureInfo.GetCultureInfo("vi-VN");
+    var thongBao = TempData["ThongBaoCombo"] as string;
+}
+<h2>Chọn bắp nước</h2>
+<p>Đơn số <strong>@Model.MaDonDatVe</strong></p>
+@if (!string.IsNullOrEmpty(thongBao))
+{
+    <p class="alert alert-info" role="status">@thongBao</p>
+}
+<p>Tiền vé <strong>@(Model.TienVe.ToString("N0", vanHoa)) đ</strong></p>
+<p>
+    Tổng đơn hiện tại
+    <strong>@(Model.TongTien.ToString("N0", vanHoa)) đ</strong>
+</p>
+@if (Model.GiayConLai > 0)
+{
+    <p id="combo-hold-status" class="alert alert-info">
+        Thời gian giữ ghế còn lại
+        <strong id="combo-countdown" data-seconds="@Model.GiayConLai"></strong>
+    </p>
+
+    using (Html.BeginForm("Luu", "ComboDatVe",
+        new { id = Model.MaDonDatVe }, FormMethod.Post,
+        new { id = "combo-form" }))
+    {
+        @Html.AntiForgeryToken()
+
+        if (Model.DanhSachCombo.Count == 0)
+        {
+            <p>Hiện chưa có combo đang bán.</p>
+        }
+        else
+        {
+            <table class="table table-bordered">
+                <thead>
+                    <tr>
+                        <th>Combo</th>
+                        <th>Đơn giá</th>
+                        <th>Số lượng</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var combo in Model.DanhSachCombo)
+                    {
+                        <tr>
+                            <td>
+                                <strong>@combo.TenCombo</strong>
+                                @if (!string.IsNullOrWhiteSpace(combo.MoTa))
+                                {
+                                    <div>@combo.MoTa</div>
+                                }
+                            </td>
+                            <td>@(combo.GiaHienHanh.ToString("N0", vanHoa)) đ</td>
+                            <td>
+                                <input type="hidden" name="maCombo" value="@combo.MaCombo" />
+                                <input type="number" name="soLuong"
+                                       min="0" max="10" step="1" required
+                                       value="@combo.SoLuong"
+                                       aria-label="Số lượng @combo.TenCombo"
+                                       class="form-control" />
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+
+            <p>Đặt số lượng về 0 nếu bạn không muốn mua combo đó.</p>
+            <button id="save-combo" type="submit" class="btn btn-primary">
+                Tiếp tục thanh toán
+            </button>
+        }
+    }
+
+    using (Html.BeginForm("Luu", "ComboDatVe",
+        new { id = Model.MaDonDatVe }, FormMethod.Post,
+        new { style = "margin-top: 12px;" }))
+    {
+        @Html.AntiForgeryToken()
+        <button id="skip-combo" type="submit" class="btn btn-default">
+            Không cần bắp nước
+        </button>
+    }
+}
+else
+{
+    <p class="alert alert-warning">Lượt giữ ghế không còn hiệu lực.</p>
+}
+<p style="margin-top: 15px;">
+    @Html.ActionLink("Về xác nhận đơn", "XacNhan", "SoDoGhe",
+        new { id = Model.MaDonDatVe }, new { @class = "btn btn-default" })
+</p>
+<script>
+    (function () {
+        var clock = document.getElementById('combo-countdown');
+        if (!clock) return;
+
+        var deadline = Date.now() + Number(clock.getAttribute('data-seconds')) * 1000;
+
+        function tick() {
+            var left = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+
+            if (left === 0) {
+                var status = document.getElementById('combo-hold-status');
+                status.className = 'alert alert-warning';
+                status.textContent = 'Lượt giữ ghế đã hết hạn.';
+                var button = document.getElementById('save-combo');
+                if (button) button.disabled = true;
+                document.getElementById('skip-combo').disabled = true;
+                return;
+            }
+
+            clock.textContent = ('0' + Math.floor(left / 60)).slice(-2) + ':'
+                + ('0' + left % 60).slice(-2);
+            window.setTimeout(tick, 250);
+        }
+
+        tick();
+    })();
+</script>

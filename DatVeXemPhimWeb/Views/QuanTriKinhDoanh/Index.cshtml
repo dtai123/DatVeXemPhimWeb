@@ -1,0 +1,102 @@
+﻿@model DatVeXemPhimWeb.Controllers.TrangQuanTriKinhDoanh
+@using System.Globalization
+@{
+    ViewBag.Title = "Quản trị combo bắp nước";
+    var vi = CultureInfo.GetCultureInfo("vi-VN");
+    var thongBao = TempData["ThongBaoQuanTriKinhDoanh"] as string;
+}
+<h2>Quản trị combo bắp nước</h2>
+@if (!string.IsNullOrWhiteSpace(thongBao))
+{
+    <p class="alert alert-info" role="status">@thongBao</p>
+}
+<h3>Thêm combo</h3>
+@using (Html.BeginForm("LuuCombo", "QuanTriKinhDoanh", FormMethod.Post))
+{
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="trangThai" value="1" />
+
+    <div class="form-group">
+        <label for="ten-combo-moi">Tên combo</label>
+        <input id="ten-combo-moi" name="tenCombo" maxlength="120"
+               class="form-control" required />
+    </div>
+    <div class="form-group">
+        <label for="mo-ta-combo-moi">Mô tả</label>
+        <textarea id="mo-ta-combo-moi" name="moTa"
+                  maxlength="500" class="form-control"></textarea>
+    </div>
+    <div class="form-group">
+        <label for="gia-combo-moi">Giá bán (đ)</label>
+        <input id="gia-combo-moi" name="giaHienHanh" type="number"
+               min="1" step="1" class="form-control" required />
+    </div>
+
+    <button type="submit" class="btn btn-primary">Thêm combo</button>
+}
+<h3>Danh sách combo</h3>
+@if (Model.DanhSachCombo.Count == 0)
+{
+    <p>Chưa có combo.</p>
+}
+else
+{
+    <div class="row">
+        @foreach (var combo in Model.DanhSachCombo)
+        {
+            var tenId = "ten-combo-" + combo.MaCombo;
+            var moTaId = "mo-ta-combo-" + combo.MaCombo;
+            var giaId = "gia-combo-" + combo.MaCombo;
+            var trangThaiId = "trang-thai-combo-" + combo.MaCombo;
+
+            <div class="col-sm-6">
+                <section class="panel panel-default">
+                    <div class="panel-heading"><strong>@combo.TenCombo</strong></div>
+                    <div class="panel-body">
+                        @using (Html.BeginForm("LuuCombo", "QuanTriKinhDoanh", FormMethod.Post))
+                        {
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="maCombo" value="@combo.MaCombo" />
+
+                            <div class="form-group">
+                                <label for="@tenId">Tên combo</label>
+                                <input id="@tenId" name="tenCombo" value="@combo.TenCombo"
+                                       maxlength="120" class="form-control" required />
+                            </div>
+                            <div class="form-group">
+                                <label for="@moTaId">Mô tả</label>
+                                <textarea id="@moTaId" name="moTa" maxlength="500"
+                                          class="form-control">@combo.MoTa</textarea>
+                                </div>
+                                <div class="form-group">
+                                    <label for="@giaId">Giá bán (đ)</label>
+                                    <input id="@giaId" name="giaHienHanh" type="number"
+                                           value="@(combo.GiaHienHanh.ToString("0", CultureInfo.InvariantCulture))"
+                                           min="1" step="1" class="form-control" required />
+                                </div>
+                                <div class="form-group">
+                                    <label for="@trangThaiId">Trạng thái</label>
+                                    <select id="@trangThaiId" name="trangThai" class="form-control">
+                                        <option value="1" selected="@(combo.TrangThai == 1)">Đang bán</option>
+                                        <option value="0" selected="@(combo.TrangThai == 0)">Ngừng bán</option>
+                                    </select>
+                                </div>
+
+                                <button type="submit" class="btn btn-default">Lưu thay đổi</button>
+                        }
+                    </div>
+                </section>
+            </div>
+        }
+    </div>
+}
+<p>
+    @Html.ActionLink("Doanh thu và tỷ lệ lấp đầy", "Index", "QuanTriBaoCao",
+        null, new { @class = "btn btn-primary" })
+</p>
+<p>
+    @Html.ActionLink("Quản lý rạp", "Index", "QuanTriRap",
+        null, new { @class = "btn btn-default" })
+    @Html.ActionLink("Quản trị phim và lịch chiếu", "Index", "QuanTriLichChieu",
+        null, new { @class = "btn btn-default" })
+</p>

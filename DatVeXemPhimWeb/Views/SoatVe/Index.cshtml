@@ -1,0 +1,91 @@
+﻿@model DatVeXemPhimWeb.Controllers.VeTraCuuSoat
+@using System.Globalization
+
+@{
+    ViewBag.Title = "Soát vé tại rạp";
+    var vi = CultureInfo.GetCultureInfo("vi-VN");
+    var thongBao = TempData["ThongBaoSoatVe"] as string;
+    var thanhCong = (TempData["SoatVeThanhCong"] as bool?) ?? false;
+    var lopThongBao = thanhCong ? "alert-success" : "alert-warning";
+    var trangThai = "";
+    if (Model != null)
+    {
+        switch (Model.TrangThai)
+        {
+            case 0: trangThai = "Vé hợp lệ"; break;
+            case 1: trangThai = "Vé đã được soát trước đó"; break;
+            case 2: trangThai = "Đơn đã hủy"; break;
+            case 3: trangThai = "Đơn chưa thanh toán"; break;
+            case 4: trangThai = "Suất chiếu đã kết thúc"; break;
+            default: trangThai = "Vé không thể sử dụng"; break;
+        }
+    }
+}
+
+<section class="checkin-page" aria-labelledby="checkin-title">
+    <h1 id="checkin-title">Soát vé tại rạp</h1>
+
+    @if (!string.IsNullOrWhiteSpace(thongBao))
+    {
+        <p class="alert @lopThongBao" role="status">@thongBao</p>
+    }
+
+    @using (Html.BeginForm("TraCuu", "SoatVe", FormMethod.Post))
+    {
+        @Html.AntiForgeryToken()
+
+        <div class="form-group">
+            <label for="ma-tra-cuu">Mã đọc từ QR trên vé</label>
+            <input id="ma-tra-cuu" name="maTraCuu" class="form-control"
+                   maxlength="100" autocomplete="off" required />
+        </div>
+
+        <button type="submit" class="btn btn-default">Tra cứu vé</button>
+    }
+
+    @if (Model != null)
+    {
+        <section class="checkin-ticket" aria-labelledby="checkin-ticket-title">
+            <h2 id="checkin-ticket-title">@Model.TenPhim</h2>
+
+            <dl>
+                <dt>Mã đơn</dt>
+                <dd>@Model.MaDonDatVe</dd>
+
+                <dt>Rạp</dt>
+                <dd>@Model.TenRap</dd>
+
+                <dt>Phòng</dt>
+                <dd>@Model.TenPhong</dd>
+
+                <dt>Ghế</dt>
+                <dd><strong>@(Model.HangGhe + Model.SoGhe)</strong></dd>
+
+                <dt>Giờ chiếu</dt>
+                <dd>@(Model.BatDauLuc.ToString("HH:mm · dd/MM/yyyy", vi))</dd>
+
+                <dt>Kết thúc</dt>
+                <dd>@(Model.KetThucLuc.ToString("HH:mm · dd/MM/yyyy", vi))</dd>
+
+                @if (Model.SoatLuc.HasValue)
+                {
+                    <dt>Đã soát lúc</dt>
+                    <dd>@(Model.SoatLuc.Value.ToString("HH:mm · dd/MM/yyyy", vi))</dd>
+                }
+            </dl>
+
+            <p class="alert @(Model.TrangThai == 0 ? "alert-success" : "alert-warning")"
+               role="status">@trangThai</p>
+
+            @if (Model.TrangThai == 0)
+            {
+                using (Html.BeginForm("XacNhan", "SoatVe", FormMethod.Post))
+                {
+                    @Html.AntiForgeryToken()
+                    @Html.Hidden("maTraCuu", Model.MaTraCuu, new { id = "ma-ve-xac-nhan" })
+                    <button type="submit" class="btn btn-primary">Xác nhận sử dụng vé</button>
+                }
+            }
+        </section>
+    }
+</section>

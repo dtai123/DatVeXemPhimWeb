@@ -1,0 +1,30 @@
+﻿@model int
+<ul>
+    <li><a href="@Url.Action("Index", "Home")#dang-chieu-title">Phim đang chiếu</a></li>
+    <li><a href="@Url.Action("Index", "Home")#sap-chieu-title">Phim sắp chiếu</a></li>
+    <li>@Html.ActionLink("Phim và lịch chiếu", "Index", "Phim")</li>
+    @if (Model == 1)
+    {
+        <li>@Html.ActionLink("Lịch sử đặt vé", "Index", "LichSuDatVe")</li>
+    }
+    else if (Model == 2)
+    {
+        <li>@Html.ActionLink("Soát vé", "Index", "SoatVe")</li>
+    }
+    else if (Model == 3)
+    {
+        <li class="dropdown">
+            <a href="#" class="dropdown-toggle" data-toggle="dropdown"
+               role="button" aria-haspopup="true" aria-expanded="false">
+                Quản trị <span class="caret"></span>
+            </a>
+            <ul class="dropdown-menu">
+                <li>@Html.ActionLink("Thêm phim và quản lý suất chiếu", "Index", "QuanTriLichChieu")</li>
+                <li>@Html.ActionLink("Sửa thông tin phim", "Index", "QuanTriPhim")</li>
+                <li>@Html.ActionLink("Rạp, phòng và ghế", "Index", "QuanTriRap")</li>
+                <li>@Html.ActionLink("Combo bắp nước", "Index", "QuanTriKinhDoanh")</li>
+                <li>@Html.ActionLink("Doanh thu và tỷ lệ lấp đầy", "Index", "QuanTriBaoCao")</li>
+            </ul>
+        </li>
+    }
+</ul>

@@ -1,0 +1,166 @@
+﻿@model DatVeXemPhimWeb.Controllers.TrangQuanTriRap
+@{
+    ViewBag.Title = "Quản lý rạp và phòng chiếu";
+    var thongBao = TempData["ThongBaoQuanTriRap"] as string;
+}
+<h2>Quản lý rạp và phòng chiếu</h2>
+@if (!string.IsNullOrWhiteSpace(thongBao))
+{
+    <p class="alert alert-info" role="status">@thongBao</p>
+}
+<div class="row">
+    <section class="col-md-4">
+        <h3>Thêm rạp</h3>
+        @using (Html.BeginForm("ThemRap", "QuanTriRap", FormMethod.Post))
+        {
+            @Html.AntiForgeryToken()
+
+            <div class="form-group">
+                <label for="tenRap">Tên rạp</label>
+                <input id="tenRap" name="tenRap" class="form-control"
+                       maxlength="150" required />
+            </div>
+            <div class="form-group">
+                <label for="diaChi">Địa chỉ</label>
+                <input id="diaChi" name="diaChi" class="form-control"
+                       maxlength="250" required />
+            </div>
+
+            <button type="submit" class="btn btn-primary">Thêm rạp</button>
+        }
+    </section>
+    <section class="col-md-4">
+        <h3>Thêm phòng</h3>
+        @if (Model.DanhSachRap.Count == 0)
+        {
+            <p>Hãy thêm rạp trước.</p>
+        }
+        else
+        {
+            using (Html.BeginForm("ThemPhong", "QuanTriRap", FormMethod.Post))
+            {
+                @Html.AntiForgeryToken()
+
+                <div class="form-group">
+                    <label for="maRap">Rạp</label>
+                    <select id="maRap" name="maRap" class="form-control" required>
+                        <option value="">Chọn rạp</option>
+                        @foreach (var rap in Model.DanhSachRap)
+                        {
+                            <option value="@rap.MaRap">@rap.TenRap</option>
+                        }
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="tenPhong">Tên phòng</label>
+                    <input id="tenPhong" name="tenPhong" class="form-control"
+                           maxlength="80" required />
+                </div>
+
+                <button type="submit" class="btn btn-primary">Thêm phòng</button>
+            }
+        }
+    </section>
+    <section class="col-md-4">
+        <h3>Thêm dãy ghế</h3>
+        @if (Model.DanhSachPhong.Count == 0)
+        {
+            <p>Hãy thêm phòng chiếu trước.</p>
+        }
+        else
+        {
+            using (Html.BeginForm("ThemDayGhe", "QuanTriRap", FormMethod.Post))
+            {
+                @Html.AntiForgeryToken()
+
+                <div class="form-group">
+                    <label for="maPhong">Rạp và phòng</label>
+                    <select id="maPhong" name="maPhong" class="form-control" required>
+                        <option value="">Chọn phòng</option>
+                        @foreach (var phong in Model.DanhSachPhong)
+                        {
+                            <option value="@phong.MaPhong">
+                                @phong.TenRap · @phong.TenPhong
+                            </option>
+                        }
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="hangGhe">Hàng ghế</label>
+                    <input id="hangGhe" name="hangGhe" class="form-control"
+                           maxlength="3" placeholder="Ví dụ A" required />
+                </div>
+                <div class="form-group">
+                    <label for="tuSo">Từ số ghế</label>
+                    <input id="tuSo" name="tuSo" type="number"
+                           min="1" max="99" class="form-control" required />
+                </div>
+                <div class="form-group">
+                    <label for="denSo">Đến số ghế</label>
+                    <input id="denSo" name="denSo" type="number"
+                           min="1" max="99" class="form-control" required />
+                </div>
+                <div class="form-group">
+                    <label for="loaiGhe">Loại ghế</label>
+                    <select id="loaiGhe" name="loaiGhe" class="form-control">
+                        <option value="1">Thường</option>
+                        <option value="2">VIP</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="btn btn-primary">Thêm dãy ghế</button>
+            }
+        }
+    </section>
+</div>
+<h3>Danh sách rạp</h3>
+@if (Model.DanhSachRap.Count == 0)
+{
+    <p>Chưa có rạp.</p>
+}
+else
+{
+    <ul>
+        @foreach (var rap in Model.DanhSachRap)
+        {
+            <li><strong>@rap.TenRap</strong> · @rap.DiaChi</li>
+        }
+    </ul>
+}
+<h3>Sức chứa theo phòng</h3>
+@if (Model.DanhSachPhong.Count == 0)
+{
+    <p>Chưa có phòng chiếu.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    <th>Rạp</th>
+                    <th>Phòng</th>
+                    <th>Ghế thường</th>
+                    <th>Ghế VIP</th>
+                    <th>Tổng ghế</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var phong in Model.DanhSachPhong)
+                {
+                    <tr>
+                        <td>@phong.TenRap</td>
+                        <td>@phong.TenPhong</td>
+                        <td>@phong.SoGheThuong</td>
+                        <td>@phong.SoGheVIP</td>
+                        <td>@phong.TongGhe</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+<p>
+    @Html.ActionLink("Quản trị phim và lịch chiếu", "Index", "QuanTriLichChieu",
+        null, new { @class = "btn btn-default" })
+</p>

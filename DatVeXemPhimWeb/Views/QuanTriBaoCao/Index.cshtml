@@ -1,0 +1,129 @@
+﻿@model DatVeXemPhimWeb.Controllers.TrangQuanTriBaoCao
+@using System.Globalization
+@{
+    ViewBag.Title = "Báo cáo doanh thu và lấp đầy";
+    var vi = CultureInfo.GetCultureInfo("vi-VN");
+    var tuNgay = Model.TuNgay.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+    var denNgay = Model.DenNgay.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+    var soLieu = Model.SoLieu;
+}
+<h2>Báo cáo doanh thu và lấp đầy</h2>
+@if (!string.IsNullOrWhiteSpace(Model.ThongBao))
+{
+    <p class="alert alert-warning" role="status">@Model.ThongBao</p>
+}
+@using (Html.BeginForm("Index", "QuanTriBaoCao", FormMethod.Get))
+{
+    <div class="row">
+        <div class="col-sm-3 form-group">
+            <label for="bao-cao-tu">Từ ngày</label>
+            <input id="bao-cao-tu" name="tuNgay" type="date"
+                   value="@tuNgay" class="form-control" required />
+        </div>
+        <div class="col-sm-3 form-group">
+            <label for="bao-cao-den">Đến ngày</label>
+            <input id="bao-cao-den" name="denNgay" type="date"
+                   value="@denNgay" class="form-control" required />
+        </div>
+        <div class="col-sm-3 form-group">
+            <label for="bao-cao-rap">Rạp</label>
+            <select id="bao-cao-rap" name="maRap" class="form-control">
+                <option value="">Tất cả rạp</option>
+                @foreach (var rap in Model.DanhSachRap)
+                {
+                    <option value="@rap.Ma" selected="@(Model.MaRap == rap.Ma)">
+                        @rap.Ten
+                    </option>
+                }
+            </select>
+        </div>
+        <div class="col-sm-3 form-group">
+            <label for="bao-cao-phim">Phim</label>
+            <select id="bao-cao-phim" name="maPhim" class="form-control">
+                <option value="">Tất cả phim</option>
+                @foreach (var phim in Model.DanhSachPhim)
+                {
+                    <option value="@phim.Ma" selected="@(Model.MaPhim == phim.Ma)">
+                        @phim.Ten
+                    </option>
+                }
+            </select>
+        </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Xem báo cáo</button>
+}
+<h3>Doanh thu và giao dịch</h3>
+<div class="table-responsive">
+    <table class="table table-bordered">
+        <tbody>
+            <tr>
+                <th>Tiền thanh toán đã ghi nhận</th>
+                <td>@(soLieu.TienDaThu.ToString("N0", vi)) đ</td>
+            </tr>
+            <tr>
+                <th>Doanh thu đơn còn hiệu lực</th>
+                <td><strong>@(soLieu.DoanhThuHopLe.ToString("N0", vi)) đ</strong></td>
+            </tr>
+            <tr>
+                <th>Tiền chờ hoàn</th>
+                <td>@(soLieu.TienChoHoan.ToString("N0", vi)) đ</td>
+            </tr>
+            <tr>
+                <th>Tiền hoàn đã xác nhận</th>
+                <td>@(soLieu.TienDaHoan.ToString("N0", vi)) đ</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+<p class="text-muted">
+    Tiền thu và tiền chờ hoàn lọc theo ngày xác nhận thanh toán.
+    Tiền hoàn đã xác nhận lọc theo ngày hoàn.
+</p>
+<h3>Tỷ lệ lấp đầy theo suất chiếu</h3>
+<p class="text-muted">Danh sách suất lọc theo ngày bắt đầu chiếu.</p>
+@if (Model.CacSuat.Count == 0)
+{
+    <p>Không có suất chiếu phù hợp với bộ lọc.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    <th>Mã suất</th>
+                    <th>Phim, rạp và phòng</th>
+                    <th>Giờ chiếu</th>
+                    <th>Ghế đã bán</th>
+                    <th>Ghế mở bán</th>
+                    <th>Tỷ lệ lấp đầy</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var suat in Model.CacSuat)
+                {
+                    var tyLe = suat.TongGhe > 0
+                        ? (100m * suat.GheDaBan / suat.TongGhe).ToString("0.##", vi) + "%"
+                        : "Chưa có dữ liệu";
+
+                    <tr>
+                        <td>@suat.MaSuatChieu</td>
+                        <td>
+                            <strong>@suat.TenPhim</strong>
+                            <div>@suat.TenRap · @suat.TenPhong</div>
+                        </td>
+                        <td>@(suat.BatDauLuc.ToString("HH:mm · dd/MM/yyyy", vi))</td>
+                        <td>@suat.GheDaBan</td>
+                        <td>@suat.TongGhe</td>
+                        <td><strong>@tyLe</strong></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+<p>
+    @Html.ActionLink("Về quản lý combo", "Index", "QuanTriKinhDoanh",
+        null, new { @class = "btn btn-default" })
+</p>

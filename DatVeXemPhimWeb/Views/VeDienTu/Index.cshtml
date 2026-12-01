@@ -1,0 +1,58 @@
+﻿@model System.Collections.Generic.List<DatVeXemPhimWeb.Controllers.DongVeDienTu>
+@using System.Globalization
+@{
+    ViewBag.Title = "Vé điện tử";
+    var vi = CultureInfo.GetCultureInfo("vi-VN");
+    var maDon = Model[0].MaDonDatVe;
+}
+<section class="e-tickets" aria-labelledby="ticket-title">
+    <h1 id="ticket-title">Vé điện tử</h1>
+    <p class="ticket-order">Đơn số <strong>@maDon</strong></p>
+    <div class="ticket-grid">
+        @foreach (var ve in Model)
+        {
+            var tenGhe = ve.HangGhe + ve.SoGhe;
+
+            <article class="ticket-card">
+                <header class="ticket-heading">
+                    <h2>@ve.TenPhim</h2>
+                    <span class="ticket-seat">Ghế @tenGhe</span>
+                </header>
+                <div class="ticket-body">
+                    <dl>
+                        <dt>Rạp</dt>
+                        <dd>@ve.TenRap</dd>
+                        <dt>Phòng</dt>
+                        <dd>@ve.TenPhong</dd>
+                        <dt>Giờ chiếu</dt>
+                        <dd>@(ve.BatDauLuc.ToString("HH:mm · dd/MM/yyyy", vi))</dd>
+                        <dt>Giá vé</dt>
+                        <dd>@(ve.DonGiaLucDat.ToString("N0", vi)) đ</dd>
+                    </dl>
+                    @if (ve.SoatLuc.HasValue)
+                    {
+                        <div class="alert alert-info">
+                            <strong>Đã sử dụng</strong>
+                            <div>Soát lúc @(ve.SoatLuc.Value.ToString("HH:mm · dd/MM/yyyy", vi))</div>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="ticket-qr">
+                            <img src="data:image/png;base64,@(ve.AnhQrBase64)"
+                                 width="184" height="184"
+                                 alt="Mã QR vé ghế @tenGhe" />
+                            <p>Xuất trình mã QR này cho nhân viên tại rạp.</p>
+                        </div>
+                    }
+                </div>
+            </article>
+        }
+    </div>
+    <div class="ticket-actions">
+        @Html.ActionLink("Về xác nhận đơn", "XacNhan", "SoDoGhe",
+            new { id = maDon }, new { @class = "btn btn-default" })
+        @Html.ActionLink("Lịch sử đặt vé", "Index", "LichSuDatVe",
+            null, new { @class = "btn btn-default" })
+    </div>
+</section>

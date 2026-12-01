@@ -1,0 +1,407 @@
+﻿@model DatVeXemPhimWeb.Controllers.TrangChuDatVe
+@using System.Globalization
+@using System.Linq
+@{
+    ViewBag.Title = "Trang chủ";
+    var vi = CultureInfo.GetCultureInfo("vi-VN");
+    var thongBao = TempData["ThongBaoDatVeNhanh"] as string;
+    var dangChieu = Model.Phim.Where(p => !p.SapChieu).ToList();
+    var sapChieu = Model.Phim.Where(p => p.SapChieu).ToList();
+
+    var phimBanner = dangChieu
+        .OrderByDescending(p => string.Equals(p.AnhPoster, "f1-the-movie.jpg", StringComparison.OrdinalIgnoreCase))
+        .ToList();
+    var rapMoBan = Model.SuatChieu.GroupBy(x => new { x.MaRap, x.TenRap })
+        .OrderBy(x => x.Key.TenRap).ToList();
+}
+@helper ThePhim(DatVeXemPhimWeb.Controllers.PhimTrangChu phim,
+    CultureInfo vi)
+{
+var tenTep = phim.AnhPoster ?? "";
+var hopLe = System.Text.RegularExpressions.Regex.IsMatch(
+    tenTep, @"\A[a-z0-9-]+\.jpg\z");
+var duongDan = "~/Content/Images/" + tenTep;
+var coPoster = hopLe && System.IO.File.Exists(Server.MapPath(duongDan));
+
+    <article class="film-card studio-poster-card">
+        @if (coPoster)
+        {
+            <a href="@Url.Action("ChiTiet", "Phim", new { id = phim.MaPhim })">
+                <img class="film-poster" src="@Url.Content(duongDan)"
+                     width="400" height="600" loading="lazy"
+                     alt="Poster phim @phim.TenPhim" />
+            </a>
+        }
+        else
+        {
+            <div class="premiere-poster-empty" aria-hidden="true">▶</div>
+        }
+        <div class="film-info">
+            <h3><a href="@Url.Action("ChiTiet", "Phim", new { id = phim.MaPhim })">@phim.TenPhim</a></h3>
+            <p>
+                @if (phim.NamPhatHanh.HasValue)
+                {
+                    <span>@phim.NamPhatHanh.Value · </span>
+                }
+                <span>@phim.TheLoai · @phim.ThoiLuongPhut phút</span>
+            </p>
+            @if (phim.SapChieu)
+            {
+                <p>Chiếu lại từ @(phim.NgayKhoiChieu.ToString("dd/MM/yyyy", vi))</p>
+            }
+            @Html.ActionLink(
+                phim.SapChieu ? "Xem chi tiết" : "Xem lịch chiếu",
+                "ChiTiet", "Phim", new { id = phim.MaPhim },
+                new { @class = phim.SapChieu ? "btn btn-default" : "btn btn-primary" })
+        </div>
+    </article>
+}
+<div class="studio-home-links">
+    <details class="studio-cinemas" id="studio-cinemas">
+        <summary>Chọn rạp</summary>
+        <div class="studio-cinema-panel">
+            @if (rapMoBan.Count == 0)
+            {
+                <p>Hiện chưa có rạp mở bán trực tuyến.</p>
+            }
+            @foreach (var rap in rapMoBan)
+            {
+                <a href="#dat-ve-nhanh-title" data-studio-rap="@rap.Key.MaRap">@rap.Key.TenRap</a>
+            }
+        </div>
+    </details>
+</div>
+<section class="feature-carousel" aria-label="Phim đang chiếu nổi bật">
+    <div class="feature-viewport" id="feature-viewport">
+        <div class="feature-track">
+            @if (phimBanner.Count == 0)
+            {
+                <article class="feature-slide feature-empty">
+                    <div class="feature-copy">
+                        <h1>Rạp Ánh Đèn</h1>
+                        <p>Hiện chưa có phim đang mở lịch chiếu.</p>
+                        <a class="btn btn-primary" href="#sap-chieu-title">Xem phim sắp chiếu</a>
+                    </div>
+                </article>
+            }
+            @for (var i = 0; i < phimBanner.Count; i++)
+            {
+                var phim = phimBanner[i];
+                var tep = phim.AnhPoster ?? "";
+                var anh = "~/Content/Images/" + tep;
+                var coAnh = System.Text.RegularExpressions.Regex.IsMatch(tep, @"\A[a-z0-9-]+\.jpg\z")
+                    && System.IO.File.Exists(Server.MapPath(anh));
+                var url = Url.Action("ChiTiet", "Phim", new { id = phim.MaPhim }) + "#lich-chieu-phim";
+                var taiAnh = i == 0 ? "eager" : "lazy";
+                <article class="feature-slide" aria-hidden="@(i == 0 ? "false" : "true")">
+                    @if (coAnh)
+                    {
+                        <img class="feature-backdrop" src="@Url.Content(anh)" alt="" loading="@taiAnh" />
+                    }
+                    <div class="feature-copy">
+                        <span class="feature-category">Đang chiếu</span>
+                        <h2>@phim.TenPhim</h2>
+                        <p>@phim.TheLoai · @phim.ThoiLuongPhut phút</p>
+                        <a class="btn btn-primary" href="@url" tabindex="@(i == 0 ? 0 : -1)">Xem lịch chiếu <span aria-hidden="true">→</span></a>
+                    </div>
+                    @if (coAnh)
+                    {
+                        <img class="feature-poster" src="@Url.Content(anh)" alt="Poster phim @phim.TenPhim"
+                             width="400" height="600" loading="@taiAnh" />
+                    }
+                </article>
+            }
+        </div>
+    </div>
+    @if (phimBanner.Count > 1)
+    {
+        <div class="feature-controls" hidden>
+            <button type="button" data-feature-step="-1" aria-label="Phim trước" aria-controls="feature-viewport">←</button>
+            <span class="feature-counter" aria-live="polite" aria-atomic="true">1 / @phimBanner.Count</span>
+            <button type="button" data-feature-step="1" aria-label="Phim tiếp theo" aria-controls="feature-viewport">→</button>
+        </div>
+    }
+</section>
+<section class="quick-booking" aria-labelledby="dat-ve-nhanh-title">
+    <h2 id="dat-ve-nhanh-title">Đặt vé nhanh</h2>
+    @if (!string.IsNullOrWhiteSpace(thongBao))
+    {
+        <p class="alert alert-warning" role="status">@thongBao</p>
+    }
+    @if (Model.SuatChieu.Count == 0)
+    {
+        <p>Hiện chưa có suất chiếu tương lai còn ghế.</p>
+    }
+    else
+    {
+        using (Html.BeginForm("DatVeNhanh", "Home", FormMethod.Get))
+        {
+            <div class="row">
+                <div class="col-sm-6 col-md-3 form-group">
+                    <label for="nhanh-rap">Rạp</label>
+                    <select id="nhanh-rap" class="form-control" required>
+                        <option value="">Chọn rạp</option>
+                        @foreach (var rap in Model.SuatChieu
+                        .GroupBy(s => new { s.MaRap, s.TenRap })
+                        .OrderBy(g => g.Key.TenRap))
+                        {
+                            <option value="@rap.Key.MaRap">@rap.Key.TenRap</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-sm-6 col-md-3 form-group">
+                    <label for="nhanh-phim">Phim</label>
+                    <select id="nhanh-phim" class="form-control" required disabled>
+                        <option value="">Chọn phim</option>
+                    </select>
+                </div>
+                <div class="col-sm-6 col-md-3 form-group">
+                    <label for="nhanh-ngay">Ngày chiếu</label>
+                    <select id="nhanh-ngay" class="form-control" required disabled>
+                        <option value="">Chọn ngày</option>
+                    </select>
+                </div>
+                <div class="col-sm-6 col-md-3 form-group">
+                    <label for="nhanh-suat">Suất chiếu</label>
+                    <select id="nhanh-suat" name="maSuatChieu"
+                            class="form-control" required disabled>
+                        <option value="">Chọn suất</option>
+                    </select>
+                </div>
+            </div>
+
+            <button id="nhanh-nut" type="submit"
+                    class="btn btn-primary" disabled>
+                Chọn ghế
+            </button>
+        }
+
+        <div id="nhanh-du-lieu" hidden>
+            @foreach (var suat in Model.SuatChieu)
+            {
+                <span data-rap="@suat.MaRap"
+                      data-phim="@suat.MaPhim"
+                      data-ten-phim="@suat.TenPhim"
+                      data-ngay="@(suat.BatDauLuc.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture))"
+                      data-ten-ngay="@(suat.BatDauLuc.ToString("dddd, dd/MM/yyyy", vi))"
+                      data-suat="@suat.MaSuatChieu"
+                      data-ten-suat="@(suat.BatDauLuc.ToString("HH:mm", vi) + " · " + suat.TenPhong)">
+                </span>
+            }
+        </div>
+
+        <noscript>
+            <p>Bạn có thể chọn suất từ phần lịch chiếu của từng phim.</p>
+        </noscript>
+    }
+</section>
+<section class="film-section" aria-labelledby="dang-chieu-title">
+    <h2 id="dang-chieu-title">Phim đang chiếu</h2>
+    @if (dangChieu.Count == 0)
+    {
+        <p>Hiện chưa có phim có lịch chiếu sắp tới.</p>
+    }
+    else
+    {
+        <div class="row film-grid">
+            @foreach (var phim in dangChieu)
+            {
+                <div class="col-xs-6 col-md-3">
+                    @ThePhim(phim, vi)
+                </div>
+            }
+        </div>
+    }
+</section>
+<section class="film-section" aria-labelledby="sap-chieu-title">
+    <h2 id="sap-chieu-title">Phim sắp chiếu lại</h2>
+    @if (sapChieu.Count == 0)
+    {
+        <p>Hiện chưa có phim sắp chiếu lại.</p>
+    }
+    else
+    {
+        <div class="row film-grid">
+            @foreach (var phim in sapChieu)
+            {
+                <div class="col-xs-6 col-md-3">
+                    @ThePhim(phim, vi)
+                </div>
+            }
+        </div>
+    }
+</section>
+<script>
+    (function () {
+        var track = document.querySelector('.feature-track');
+        var controls = document.querySelector('.feature-controls');
+        if (!track || !controls) return;
+
+        var slides = Array.prototype.slice.call(track.children);
+        var carousel = controls.parentNode;
+        var counter = controls.querySelector('.feature-counter');
+        var current = 0;
+        var touchStart = null;
+
+        function move(step) {
+            var next = (current + step + slides.length) % slides.length;
+            var activeLink = slides[current].querySelector('a');
+            slides[current].setAttribute('aria-hidden', 'true');
+            activeLink.tabIndex = -1;
+            slides[next].setAttribute('aria-hidden', 'false');
+            slides[next].querySelector('a').tabIndex = 0;
+            if (document.activeElement === activeLink) {
+                slides[next].querySelector('a').focus({ preventScroll: true });
+            }
+            track.style.transform = 'translateX(' + (-100 * next) + '%)';
+            counter.textContent = (next + 1) + ' / ' + slides.length;
+            current = next;
+        }
+
+        controls.addEventListener('click', function (event) {
+            var step = event.target.getAttribute('data-feature-step');
+            if (step) move(Number(step));
+        });
+        carousel.addEventListener('keydown', function (event) {
+            if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+            event.preventDefault();
+            move(event.key === 'ArrowLeft' ? -1 : 1);
+        });
+        track.addEventListener('touchstart', function (event) {
+            touchStart = event.touches.length === 1 ? event.touches[0] : null;
+        }, { passive: true });
+        track.addEventListener('touchend', function (event) {
+            if (!touchStart || !event.changedTouches.length) return;
+            var touch = event.changedTouches[0];
+            var dx = touch.clientX - touchStart.clientX;
+            var dy = touch.clientY - touchStart.clientY;
+            touchStart = null;
+            if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy)) move(dx < 0 ? 1 : -1);
+        }, { passive: true });
+        track.addEventListener('touchcancel', function () { touchStart = null; });
+
+        controls.hidden = false;
+
+        var timer = null;
+        var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+        var isHovered = false;
+
+        function updatePlayback() {
+            clearInterval(timer);
+            timer = null;
+            if (reduce.matches || document.hidden || isHovered ||
+                carousel.contains(document.activeElement)) return;
+
+            timer = setInterval(function () { move(1); }, 6000);
+        }
+
+        carousel.addEventListener('mouseenter', function () {
+            isHovered = true;
+            updatePlayback();
+        });
+        carousel.addEventListener('mouseleave', function () {
+            isHovered = false;
+            updatePlayback();
+        });
+        carousel.addEventListener('focusin', updatePlayback);
+        carousel.addEventListener('focusout', function () {
+            window.setTimeout(updatePlayback, 0);
+        });
+        document.addEventListener('visibilitychange', updatePlayback);
+        if (reduce.addEventListener) reduce.addEventListener('change', updatePlayback);
+        updatePlayback();
+    })();
+    (function () {
+        var menu = document.getElementById('studio-cinemas');
+        var hover = window.matchMedia('(hover: hover)');
+        menu.addEventListener('mouseenter', function () {
+            if (hover.matches) menu.open = true;
+        });
+        menu.addEventListener('mouseleave', function () {
+            if (hover.matches && !menu.contains(document.activeElement)) menu.open = false;
+        });
+        menu.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape') {
+                menu.open = false;
+                menu.querySelector('summary').focus();
+            }
+        });
+        document.addEventListener('click', function (event) {
+            if (!menu.contains(event.target)) menu.open = false;
+        });
+
+        var duLieu = document.getElementById('nhanh-du-lieu');
+        if (!duLieu) return;
+
+        var rap = document.getElementById('nhanh-rap');
+        var phim = document.getElementById('nhanh-phim');
+        var ngay = document.getElementById('nhanh-ngay');
+        var suat = document.getElementById('nhanh-suat');
+        var nut = document.getElementById('nhanh-nut');
+        var cacSuat = Array.prototype.slice.call(duLieu.children);
+
+        function ganLuaChon(oChon, nhanMacDinh, dong, tenMa, tenNhan) {
+            var daCo = Object.create(null);
+            oChon.options.length = 0;
+            oChon.add(new Option(nhanMacDinh, ''));
+
+            dong.forEach(function (item) {
+                var ma = item.getAttribute(tenMa);
+                if (daCo[ma]) return;
+
+                daCo[ma] = true;
+                oChon.add(new Option(item.getAttribute(tenNhan), ma));
+            });
+
+            oChon.disabled = oChon.options.length === 1;
+        }
+
+        function capNhatSuat() {
+            var dong = cacSuat.filter(function (item) {
+                return item.getAttribute('data-rap') === rap.value
+                    && item.getAttribute('data-phim') === phim.value
+                    && item.getAttribute('data-ngay') === ngay.value;
+            });
+
+            ganLuaChon(suat, 'Chọn suất', dong, 'data-suat', 'data-ten-suat');
+            nut.disabled = true;
+        }
+
+        function capNhatNgay() {
+            var dong = cacSuat.filter(function (item) {
+                return item.getAttribute('data-rap') === rap.value
+                    && item.getAttribute('data-phim') === phim.value;
+            });
+
+            ganLuaChon(ngay, 'Chọn ngày', dong, 'data-ngay', 'data-ten-ngay');
+            capNhatSuat();
+        }
+
+        function capNhatPhim() {
+            var dong = cacSuat.filter(function (item) {
+                return item.getAttribute('data-rap') === rap.value;
+            });
+
+            ganLuaChon(phim, 'Chọn phim', dong, 'data-phim', 'data-ten-phim');
+            capNhatNgay();
+        }
+
+        rap.addEventListener('change', capNhatPhim);
+        phim.addEventListener('change', capNhatNgay);
+        ngay.addEventListener('change', capNhatSuat);
+        suat.addEventListener('change', function () {
+            nut.disabled = !suat.value;
+        });
+
+        Array.prototype.forEach.call(menu.querySelectorAll('[data-studio-rap]'), function (link) {
+            link.addEventListener('click', function () {
+                rap.value = link.getAttribute('data-studio-rap');
+                capNhatPhim();
+                menu.open = false;
+                rap.focus();
+            });
+        });
+
+        capNhatPhim();
+    })();
+</script>

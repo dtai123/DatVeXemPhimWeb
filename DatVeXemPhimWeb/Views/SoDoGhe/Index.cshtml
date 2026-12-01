@@ -1,0 +1,249 @@
+﻿@model System.Collections.Generic.List<DatVeXemPhimWeb.Controllers.DongSoDoGhe>
+@using System.Globalization
+@using System.Linq
+@{
+    ViewBag.Title = "Chọn ghế";
+    var vanHoa = CultureInfo.GetCultureInfo("vi-VN");
+    var maSuatChieu = (int)ViewBag.MaSuatChieu;
+    var thongBao = TempData["ThongBao"] as string;
+}
+<section class="booking">
+    <h2>Chọn ghế cho suất chiếu @maSuatChieu</h2>
+    @if (!string.IsNullOrEmpty(thongBao))
+    {
+        <p class="alert alert-info" role="status">@thongBao</p>
+    }
+    @if (Model.Count == 0)
+    {
+        <p>Suất chiếu này chưa có ghế mở bán.</p>
+    }
+    else
+    {
+        <div class="screen">MÀN CHIẾU</div>
+
+        <div id="seat-map" data-status-url="@Url.Action("TrangThaiGhe", "SoDoGhe", new { id = maSuatChieu })">
+            @foreach (var hang in Model.GroupBy(g => g.HangGhe))
+            {
+                <div class="seat-row">
+                    <span class="row-label">@hang.Key</span>
+                    @foreach (var ghe in hang.OrderBy(g => g.SoGhe))
+                    {
+                        var tenGhe = ghe.HangGhe + ghe.SoGhe;
+                        var coTheChon = ghe.TrangThaiHienThi == "Trống";
+                        var lopVip = ghe.LoaiGhe == "VIP" ? "vip" : "";
+                        var nhan = tenGhe + " · " + ghe.LoaiGhe + " · "
+                            + ghe.GiaVe.ToString("N0", vanHoa) + " đ · "
+                            + ghe.TrangThaiHienThi;
+
+                        <button type="button"
+                                class="seat @lopVip"
+                                disabled="@(!coTheChon)"
+                                data-seat="@tenGhe"
+                                data-status="@ghe.TrangThaiHienThi"
+                                data-seat-id="@ghe.MaGhe"
+                                data-price="@ghe.GiaVe.ToString(CultureInfo.InvariantCulture)"
+                                aria-label="@nhan"
+                                aria-pressed="false"
+                                title="@nhan">
+                            @tenGhe
+                            </button>
+                    }
+                </div>
+            }
+        </div>
+
+        <div class="legend">
+            <span>Viền xanh · Ghế thường</span>
+            <span>Viền hổ phách · Ghế VIP</span>
+            <span>Nền hổ phách · Đang chọn</span>
+            <span>Nền tím · Đang giữ</span>
+            <span>Nền xám · Đã bán</span>
+        </div>
+
+        <p id="seat-live-notice" class="alert alert-warning" role="status" hidden></p>
+
+        <div class="summary" aria-live="polite">
+            <div>Ghế đã chọn <strong id="selected-seats">Chưa chọn</strong></div>
+            <div>Tạm tính <strong id="seat-total">0 đ</strong></div>
+        </div>
+
+        using (Html.BeginForm("GiuGhe", "SoDoGhe",
+            new { id = maSuatChieu }, FormMethod.Post,
+            new { id = "hold-form" }))
+        {
+            @Html.AntiForgeryToken()
+            <div id="hold-seat-ids"></div>
+            <button type="submit" id="hold-button"
+                    class="btn btn-primary" disabled>
+                Tiếp tục
+            </button>
+        }
+    }
+</section>
+<script>
+    (function () {
+        var map = document.getElementById('seat-map');
+        if (!map) return;
+
+        var form = document.getElementById('hold-form');
+        var holdButton = document.getElementById('hold-button');
+        var holdSeatIds = document.getElementById('hold-seat-ids');
+        var selectedSeats = document.getElementById('selected-seats');
+        var seatTotal = document.getElementById('seat-total');
+        var notice = document.getElementById('seat-live-notice');
+        var url = map.getAttribute('data-status-url');
+        var formatMoney = new Intl.NumberFormat('vi-VN');
+        var gheTheoMa = Object.create(null);
+        var danhSachGhe = map.querySelectorAll('.seat');
+        var dangGuiDon = false;
+        var dangTai = false;
+        var matKetNoi = false;
+        var henGio;
+
+        for (var i = 0; i < danhSachGhe.length; i++) {
+            var ghe = danhSachGhe[i];
+            gheTheoMa[ghe.getAttribute('data-seat-id')] = ghe;
+        }
+
+        function hienThongBao(noiDung) {
+            notice.textContent = noiDung;
+            notice.hidden = !noiDung;
+        }
+
+        function capNhatTamTinh() {
+            var buttons = map.querySelectorAll('.seat.selected');
+            var names = [];
+            var total = 0;
+            holdSeatIds.textContent = '';
+
+            for (var i = 0; i < buttons.length; i++) {
+                var button = buttons[i];
+                if (button.disabled) continue;
+
+                names.push(button.getAttribute('data-seat'));
+                total += Number(button.getAttribute('data-price'));
+
+                var input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = 'maGhe';
+                input.value = button.getAttribute('data-seat-id');
+                holdSeatIds.appendChild(input);
+            }
+
+            selectedSeats.textContent = names.length
+                ? names.join(', ')
+                : 'Chưa chọn';
+            seatTotal.textContent = formatMoney.format(total) + ' đ';
+            holdButton.disabled = dangGuiDon || names.length === 0;
+        }
+
+        function apDungTrangThai(rows) {
+            var gheBoChon = [];
+            var canTinhLai = false;
+
+            rows.forEach(function (row) {
+                var button = gheTheoMa[row.MaGhe];
+                if (!button) return;
+
+                var tenGhe = button.getAttribute('data-seat');
+                var biKhoa = row.TrangThaiHienThi !== 'Trống';
+                var giaCu = Number(button.getAttribute('data-price'));
+                var giaMoi = Number(row.GiaVe);
+                var nhan = tenGhe + ' · ' + row.LoaiGhe + ' · '
+                    + formatMoney.format(giaMoi) + ' đ · ' + row.TrangThaiHienThi;
+
+                if (button.classList.contains('selected')) {
+                    if (biKhoa) {
+                        gheBoChon.push(tenGhe);
+                        button.classList.remove('selected');
+                        button.setAttribute('aria-pressed', 'false');
+                        canTinhLai = true;
+                    } else if (giaCu !== giaMoi) {
+                        canTinhLai = true;
+                    }
+                }
+
+                button.disabled = biKhoa;
+                button.classList.toggle('vip', row.LoaiGhe === 'VIP');
+                button.setAttribute('data-price', giaMoi);
+                button.setAttribute('data-status', row.TrangThaiHienThi);
+                button.setAttribute('aria-label', nhan);
+                button.title = nhan;
+            });
+
+            if (canTinhLai) capNhatTamTinh();
+
+            return gheBoChon;
+        }
+
+        function taiTrangThai() {
+            window.clearTimeout(henGio);
+            if (dangGuiDon || dangTai || document.hidden) return;
+
+            dangTai = true;
+            var yeuCau = new XMLHttpRequest();
+            yeuCau.open('GET', url, true);
+            yeuCau.timeout = 8000;
+
+            yeuCau.onloadend = function () {
+                dangTai = false;
+                if (dangGuiDon) return;
+
+                var rows = null;
+                if (yeuCau.status === 200) {
+                    try {
+                        rows = JSON.parse(yeuCau.responseText);
+                    } catch (loi) {
+                        rows = null;
+                    }
+                }
+
+                if (Array.isArray(rows)) {
+                    var gheBoChon = apDungTrangThai(rows);
+
+                    if (gheBoChon.length) {
+                        hienThongBao('Ghế ' + gheBoChon.join(', ')
+                            + ' vừa không còn khả dụng và đã được bỏ chọn.');
+                    } else if (matKetNoi) {
+                        hienThongBao('');
+                    }
+                    matKetNoi = false;
+                } else {
+                    matKetNoi = true;
+                    hienThongBao('Tạm thời chưa cập nhật được sơ đồ ghế. Hệ thống sẽ thử lại.');
+                }
+
+                henGio = window.setTimeout(taiTrangThai, 4000);
+            };
+
+            yeuCau.send();
+        }
+
+        map.addEventListener('click', function (event) {
+            var button = event.target;
+            if (dangGuiDon || !button.classList.contains('seat') || button.disabled) return;
+
+            var selected = button.classList.toggle('selected');
+            button.setAttribute('aria-pressed', selected ? 'true' : 'false');
+            capNhatTamTinh();
+        });
+
+        form.addEventListener('submit', function (event) {
+            if (dangGuiDon || holdButton.disabled) {
+                event.preventDefault();
+                return;
+            }
+
+            dangGuiDon = true;
+            window.clearTimeout(henGio);
+            holdButton.disabled = true;
+            holdButton.textContent = 'Đang giữ ghế…';
+        });
+
+        document.addEventListener('visibilitychange', function () {
+            if (!document.hidden) taiTrangThai();
+        });
+
+        henGio = window.setTimeout(taiTrangThai, 4000);
+    })();
+</script>

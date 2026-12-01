@@ -1,0 +1,77 @@
+﻿@model DatVeXemPhimWeb.Controllers.TomTatThanhToan
+@using System.Globalization
+@{
+    ViewBag.Title = "Thanh toán đơn";
+    var vanHoa = CultureInfo.GetCultureInfo("vi-VN");
+    var loi = TempData["LoiThanhToan"] as string;
+}
+
+<section class="checkout-payment" aria-labelledby="checkout-payment-title">
+<h2 id="checkout-payment-title">Thanh toán đơn</h2>
+<p>Đơn số <strong>@Model.MaDonDatVe</strong></p>
+@if (!string.IsNullOrWhiteSpace(loi))
+{
+    <p class="alert alert-warning" role="alert">@loi</p>
+}
+
+<dl class="checkout-total">
+    <dt>Tiền vé</dt>
+    <dd>@(Model.TienVe.ToString("N0", vanHoa)) đ</dd>
+    <dt>Tiền bắp nước</dt>
+    <dd>@(Model.TienCombo.ToString("N0", vanHoa)) đ</dd>
+    <dt>Tổng thanh toán</dt>
+    <dd><strong>@(Model.TongTien.ToString("N0", vanHoa)) đ</strong></dd>
+</dl>
+
+@if (Model.GiayConLai > 0)
+{
+    <p class="alert alert-info" id="payment-hold-status">
+        Thời gian giữ ghế còn lại
+        <strong id="payment-countdown" data-seconds="@Model.GiayConLai"></strong>
+    </p>
+
+    using (Html.BeginForm("BatDau", "ThanhToan", new { id = Model.MaDonDatVe },
+                        FormMethod.Post, new { id = "payment-form" }))
+    {
+        @Html.AntiForgeryToken()
+        <button type="submit" class="btn btn-primary">Thanh toán qua VNPAY Sandbox</button>
+    }
+    <p style="margin-top: 15px;">
+        @Html.ActionLink("Đổi lựa chọn bắp nước", "Index", "ComboDatVe",
+            new { id = Model.MaDonDatVe }, new { @class = "btn btn-default" })
+    </p>
+}
+else
+{
+    <p class="alert alert-warning">Lượt giữ ghế đã hết hạn.</p>
+}
+<p style="margin-top: 15px;">
+    @Html.ActionLink("Về xác nhận đơn", "XacNhan", "SoDoGhe",
+        new { id = Model.MaDonDatVe }, new { @class = "btn btn-default" })
+</p>
+
+</section>
+<script>
+    (function () {
+        var clock = document.getElementById('payment-countdown');
+        if (!clock) return;
+
+        var deadline = Date.now() + Number(clock.getAttribute('data-seconds')) * 1000;
+        function tick() {
+            var left = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+            if (left === 0) {
+                var status = document.getElementById('payment-hold-status');
+                status.className = 'alert alert-warning';
+                status.textContent = 'Lượt giữ ghế đã hết hạn.';
+                document.getElementById('payment-form').querySelector('button').disabled = true;
+                return;
+            }
+
+            clock.textContent = ('0' + Math.floor(left / 60)).slice(-2)
+                + ':' + ('0' + left % 60).slice(-2);
+            window.setTimeout(tick, 250);
+        }
+
+        tick();
+    })();
+</script>

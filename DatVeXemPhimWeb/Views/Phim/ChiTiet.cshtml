@@ -1,0 +1,118 @@
+﻿@model DatVeXemPhimWeb.Controllers.ChiTietPhim
+@using System.Globalization
+@using System.Linq
+@{
+    ViewBag.Title = Model.TenPhim;
+    var vi = CultureInfo.GetCultureInfo("vi-VN");
+    var tenTep = Model.AnhPoster ?? "";
+    var duongDanPoster = "~/Content/Images/" + tenTep;
+    var coPoster = System.Text.RegularExpressions.Regex.IsMatch(
+        tenTep, @"\A[a-z0-9-]+\.jpg\z")
+        && System.IO.File.Exists(Server.MapPath(duongDanPoster));
+
+    var cacNgay = Model.LichChieu
+        .GroupBy(s => s.BatDauLuc.Date)
+        .OrderBy(n => n.Key)
+        .ToList();
+}
+<article class="film-detail studio-detail">
+    <div class="film-intro @(coPoster ? "" : "without-poster")">
+        @if (coPoster)
+        {
+            <img class="detail-poster"
+                 src="@Url.Content(duongDanPoster)"
+                 width="400" height="600"
+                 alt="Poster phim @Model.TenPhim" />
+        }
+        <div>
+            <h1>@Model.TenPhim</h1>
+            <p class="film-meta">
+                @if (Model.NamPhatHanh.HasValue)
+                {
+                    <span>@Model.NamPhatHanh.Value · </span>
+                }
+                <span>@Model.TheLoai · @Model.ThoiLuongPhut phút</span>
+            </p>
+            @if (!string.IsNullOrWhiteSpace(Model.DaoDien))
+            {
+                <p><strong>Đạo diễn</strong> @Model.DaoDien</p>
+            }
+            @if (!string.IsNullOrWhiteSpace(Model.DienVien))
+            {
+                <p><strong>Diễn viên</strong> @Model.DienVien</p>
+            }
+            @if (!string.IsNullOrWhiteSpace(Model.MoTa))
+            {
+                <p class="film-description">@Model.MoTa</p>
+            }
+            <div class="film-actions">
+                @if (cacNgay.Count > 0)
+                {
+                    <a href="#lich-chieu-phim" class="btn btn-primary">
+                        Chọn suất chiếu
+                    </a>
+                }
+                @if (!string.IsNullOrWhiteSpace(Model.LinkTrailer))
+                {
+                    <a class="btn btn-default" href="@Model.LinkTrailer"
+                       target="_blank" rel="noopener noreferrer">Xem trailer</a>
+                }
+                @Html.ActionLink("Về danh sách phim", "Index",
+                    null, new { @class = "btn btn-default" })
+            </div>
+        </div>
+    </div>
+    <section id="lich-chieu-phim" class="film-schedule">
+        <h2>Lịch chiếu</h2>
+        @if (cacNgay.Count == 0)
+        {
+            <p>Phim này hiện chưa có suất mở bán.</p>
+        }
+        else
+        {
+            if (cacNgay.Count > 1)
+            {
+                <nav class="date-links" aria-label="Chọn ngày chiếu">
+                    @foreach (var ngay in cacNgay)
+                    {
+                        var maNgay = "ngay-" +
+                            ngay.Key.ToString("yyyyMMdd", CultureInfo.InvariantCulture);
+
+                        <a class="btn btn-default" href="@("#" + maNgay)">
+                            @(ngay.Key.ToString("dd/MM", vi))
+                        </a>
+                    }
+                </nav>
+            }
+
+            foreach (var ngay in cacNgay)
+            {
+                var maNgay = "ngay-" +
+                    ngay.Key.ToString("yyyyMMdd", CultureInfo.InvariantCulture);
+
+                <section id="@maNgay" class="schedule-day">
+                    <h3>@(ngay.Key.ToString("dddd, dd/MM/yyyy", vi))</h3>
+                    @foreach (var rap in ngay.GroupBy(
+                        s => new { s.MaRap, s.TenRap, s.DiaChi }))
+                    {
+                        <div class="cinema-showtimes">
+                            <h4>@rap.Key.TenRap</h4>
+                            <p class="cinema-address">@rap.Key.DiaChi</p>
+                            <div class="time-links">
+                                @foreach (var suat in rap.OrderBy(s => s.BatDauLuc))
+                                {
+                                    @Html.ActionLink(
+                                        suat.BatDauLuc.ToString("HH:mm", vi)
+                                            + " · " + suat.TenPhong,
+                                        "Index", "SoDoGhe",
+                                        new { id = suat.MaSuatChieu },
+                                        new { @class = "btn btn-primary" })
+                                }
+                            </div>
+                        </div>
+                    }
+                </section>
+            }
+        }
+    </section>
+</article>

@@ -1,0 +1,94 @@
+﻿@model System.Collections.Generic.List<DatVeXemPhimWeb.Controllers.DongPhim>
+@using System.Linq
+@using System.Text.RegularExpressions
+@{
+    var tuKhoa = ViewBag.TuKhoa as string;
+    var dangTim = !string.IsNullOrWhiteSpace(tuKhoa);
+    ViewBag.Title = dangTim ? "Tìm phim" : "Lịch chiếu";
+    var dangChieu = Model.Where(p => !p.SapChieu).ToList();
+    var sapChieu = Model.Where(p => p.SapChieu).ToList();
+}
+@helper ThePhim(DatVeXemPhimWeb.Controllers.DongPhim phim)
+{
+    var tep = phim.AnhPoster ?? "";
+    var duongDan = "~/Content/Images/" + tep;
+    var coPoster = Regex.IsMatch(tep, @"\A[a-z0-9-]+\.jpg\z")
+        && System.IO.File.Exists(Server.MapPath(duongDan));
+    var chiTiet = Url.Action("ChiTiet", "Phim", new { id = phim.MaPhim });
+    var lichChieu = phim.SapChieu ? chiTiet : chiTiet + "#lich-chieu-phim";
+
+    <article class="schedule-card">
+        <a class="schedule-poster" href="@chiTiet" aria-label="Chi tiết phim @phim.TenPhim">
+            @if (coPoster)
+            {
+                <img src="@Url.Content(duongDan)" width="400" height="600"
+                     alt="Poster phim @phim.TenPhim" loading="lazy" />
+            }
+            else
+            {
+                <span>Chưa có poster</span>
+            }
+        </a>
+        <div class="schedule-card-body">
+            <h3><a href="@chiTiet">@phim.TenPhim</a></h3>
+            <p>@phim.TheLoai · @phim.ThoiLuongPhut phút</p>
+            @if (phim.SapChieu)
+            {
+                <p>Chiếu lại từ @phim.NgayKhoiChieu.ToString("dd/MM/yyyy")</p>
+            }
+            <a class="btn btn-primary" href="@lichChieu">@(phim.SapChieu ? "Xem chi tiết" : "Xem lịch chiếu")</a>
+        </div>
+    </article>
+}
+<div class="poster-schedule">
+    <h1>@(dangTim ? "Kết quả tìm phim" : "Lịch chiếu theo phim")</h1>
+    @if (dangTim)
+    {
+        <p class="cinema-search-result">
+            Từ khóa <strong>@tuKhoa</strong> · @Model.Count phim
+            @Html.ActionLink("Xem tất cả", "Index", "Phim")
+        </p>
+        if (Model.Count == 0)
+        {
+            <p class="alert alert-info">Chưa thấy phim đang chiếu hoặc sắp chiếu phù hợp.</p>
+        }
+    }
+    @if (!dangTim || dangChieu.Count > 0)
+    {
+        <section aria-labelledby="lich-dang-chieu">
+            <h2 id="lich-dang-chieu">Phim đang chiếu</h2>
+            @if (dangChieu.Count == 0)
+            {
+                <p>Hiện chưa có phim đang mở lịch chiếu.</p>
+            }
+            else
+            {
+                <div class="schedule-card-grid">
+                    @foreach (var phim in dangChieu)
+                    {
+                        @ThePhim(phim)
+                    }
+                </div>
+            }
+        </section>
+    }
+    @if (!dangTim || sapChieu.Count > 0)
+    {
+        <section aria-labelledby="lich-sap-chieu">
+            <h2 id="lich-sap-chieu">Phim sắp chiếu</h2>
+            @if (sapChieu.Count == 0)
+            {
+                <p>Hiện chưa có phim sắp chiếu.</p>
+            }
+            else
+            {
+                <div class="schedule-card-grid">
+                    @foreach (var phim in sapChieu)
+                    {
+                        @ThePhim(phim)
+                    }
+                </div>
+            }
+        </section>
+    }
+</div>

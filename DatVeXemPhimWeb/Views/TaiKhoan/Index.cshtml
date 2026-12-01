@@ -1,0 +1,163 @@
+﻿@{
+    ViewBag.Title = "Tài khoản";
+    var thongBao = TempData["ThongBaoTaiKhoan"] as string;
+    var loiDangNhap = TempData["LoiDangNhap"] as string;
+    var loiDangKy = TempData["LoiDangKy"] as string;
+    var tenDangNhap = TempData["TenDangNhap"] as string;
+    var tenDangKy = TempData["TenDangKy"] as string;
+    var emailDangKy = TempData["EmailDangKy"] as string;
+    var maSuatChieu = ViewBag.MaSuatChieu as int?;
+    var dangKy = !string.IsNullOrWhiteSpace(loiDangKy)
+        || (string.IsNullOrWhiteSpace(loiDangNhap) && Request.QueryString["cheDo"] == "dang-ky");
+    var vaiTro = (ViewBag.VaiTroTaiKhoan as int?) ?? 0;
+}
+
+
+<section class="account-page" aria-labelledby="account-title">
+    <header class="studio-account-aside">
+        <h1 id="account-title">Tài khoản</h1>
+        <p>@(Request.IsAuthenticated ? "Quản lý tài khoản Rạp Ánh Đèn." : "Đăng nhập để đặt vé và xem lại lịch sử của bạn.")</p>
+    </header>
+    <div class="studio-account-main">
+
+    @if (!string.IsNullOrWhiteSpace(thongBao))
+    {
+        <p class="alert alert-info" role="status">@thongBao</p>
+    }
+
+    @if (Request.IsAuthenticated)
+    {
+        <div class="account-card">
+            <p>Bạn đang đăng nhập với tài khoản <strong>@User.Identity.Name</strong>.</p>
+
+            <div class="account-links">
+                @if (vaiTro == 1)
+                {
+                    @Html.ActionLink("Lịch sử đặt vé", "Index", "LichSuDatVe",
+                        null, new { @class = "btn btn-primary" })
+                }
+                else if (vaiTro == 2)
+                {
+                    @Html.ActionLink("Soát vé", "Index", "SoatVe",
+                        null, new { @class = "btn btn-primary" })
+                }
+                else if (vaiTro == 3)
+                {
+                    @Html.ActionLink("Quản trị lịch chiếu", "Index", "QuanTriLichChieu",
+                        null, new { @class = "btn btn-primary" })
+                }
+            </div>
+
+            @using (Html.BeginForm("DangXuat", "TaiKhoan", FormMethod.Post))
+            {
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-default">Đăng xuất</button>
+            }
+        </div>
+    }
+    else
+    {
+        if (maSuatChieu.HasValue)
+        {
+            <p class="account-note">Đăng nhập bằng tài khoản khách để quay lại suất chiếu đã chọn.</p>
+        }
+
+        <nav class="studio-auth-nav" aria-label="Chế độ tài khoản">
+            <a class="@(!dangKy ? "studio-current" : "")" href="@Url.Action("Index", "TaiKhoan", new { maSuatChieu = maSuatChieu })">Đăng nhập</a>
+            <a class="@(dangKy ? "studio-current" : "")" href="@Url.Action("Index", "TaiKhoan", new { cheDo = "dang-ky", maSuatChieu = maSuatChieu })">Đăng ký</a>
+        </nav>
+        <div class="account-grid">
+            @if (!dangKy)
+            {
+            <section class="account-card" aria-labelledby="login-title">
+                <h2 id="login-title">Đăng nhập</h2>
+                @if (!string.IsNullOrWhiteSpace(loiDangNhap))
+                {
+                    <p class="alert alert-danger" role="alert">@loiDangNhap</p>
+                }
+
+                @using (Html.BeginForm("DangNhap", "TaiKhoan", FormMethod.Post))
+                {
+                    @Html.AntiForgeryToken()
+                    @Html.Hidden("maSuatChieu", maSuatChieu, new { id = "login-suat" })
+
+                    <div class="form-group">
+                        <label for="login-ten">Tên đăng nhập</label>
+                        <input id="login-ten" name="tenDangNhap" value="@tenDangNhap"
+                               class="form-control" maxlength="50"
+                               autocomplete="username" required />
+                    </div>
+                    <div class="form-group">
+                        <label for="login-mat-khau">Mật khẩu</label>
+                        <div class="studio-password"><input id="login-mat-khau" name="matKhau" type="password"
+                               class="form-control" autocomplete="current-password" required />
+                            <button type="button" class="studio-password-toggle" data-input="login-mat-khau" aria-controls="login-mat-khau">Hiện</button>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">Đăng nhập</button>
+                }
+            </section>
+
+            }
+            else
+            {
+            <section class="account-card" aria-labelledby="register-title">
+                <h2 id="register-title">Đăng ký khách hàng</h2>
+                @if (!string.IsNullOrWhiteSpace(loiDangKy))
+                {
+                    <p class="alert alert-danger" role="alert">@loiDangKy</p>
+                }
+
+                @using (Html.BeginForm("DangKy", "TaiKhoan", FormMethod.Post))
+                {
+                    @Html.AntiForgeryToken()
+                    @Html.Hidden("maSuatChieu", maSuatChieu, new { id = "register-suat" })
+
+                    <div class="form-group">
+                        <label for="register-ten">Tên đăng nhập</label>
+                        <input id="register-ten" name="tenDangNhap" value="@tenDangKy"
+                               class="form-control" minlength="4" maxlength="50"
+                               autocomplete="username" required />
+                    </div>
+                    <div class="form-group">
+                        <label for="register-email">Email</label>
+                        <input id="register-email" name="email" type="email" value="@emailDangKy"
+                               class="form-control" maxlength="254" autocomplete="email" required />
+                    </div>
+                    <div class="form-group">
+                        <label for="register-mat-khau">Mật khẩu</label>
+                        <div class="studio-password"><input id="register-mat-khau" name="matKhau" type="password"
+                               class="form-control" minlength="12"
+                               aria-describedby="password-help" autocomplete="new-password" required />
+                            <button type="button" class="studio-password-toggle" data-input="register-mat-khau" aria-controls="register-mat-khau">Hiện</button>
+                        </div>
+                        <p class="account-note" id="password-help">Ít nhất 12 ký tự.</p>
+                    </div>
+                    <div class="form-group">
+                        <label for="register-nhap-lai">Nhập lại mật khẩu</label>
+                        <div class="studio-password"><input id="register-nhap-lai" name="nhapLaiMatKhau" type="password"
+                               class="form-control" minlength="12" autocomplete="new-password" required />
+                            <button type="button" class="studio-password-toggle" data-input="register-nhap-lai" aria-controls="register-nhap-lai">Hiện</button>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">Tạo tài khoản</button>
+                }
+            </section>
+            }
+        </div>
+    }
+    </div>
+</section>
+
+<script>
+    Array.prototype.forEach.call(document.querySelectorAll('.studio-password-toggle'), function (button) {
+        button.addEventListener('click', function () {
+            var input = document.getElementById(button.getAttribute('data-input'));
+            var hien = input.type === 'password';
+            input.type = hien ? 'text' : 'password';
+            button.textContent = hien ? 'Ẩn' : 'Hiện';
+        });
+    });
+</script>

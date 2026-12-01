@@ -1,0 +1,40 @@
+﻿@model DatVeXemPhimWeb.Controllers.DonCanHuy
+@using System.Globalization
+@{
+    ViewBag.Title = "Hủy đơn đặt vé";
+    var vanHoa = CultureInfo.GetCultureInfo("vi-VN");
+    var thongBao = TempData["ThongBaoHuyDon"] as string;
+}
+<h2>Hủy đơn đặt vé</h2>
+@if (!string.IsNullOrWhiteSpace(thongBao))
+{
+    <p class="alert alert-info" role="status">@thongBao</p>
+}
+<p>Mã đơn <strong>@Model.MaDonDatVe</strong></p>
+<p>Phim <strong>@Model.TenPhim</strong></p>
+<p>Giờ chiếu @(Model.BatDauLuc.ToString("HH:mm - dd/MM/yyyy", vanHoa))</p>
+<p>Tổng đơn <strong>@(Model.TongTien.ToString("N0", vanHoa)) đ</strong></p>
+@if (Model.CoTheHuy)
+{
+    <p>
+        Thao tác này hủy toàn bộ đơn, gồm vé và combo đi kèm.
+        Mã QR của đơn sẽ mất hiệu lực.
+    </p>
+
+    using (Html.BeginForm("XacNhanHuy", "HuyDonDatVe",
+        new { id = Model.MaDonDatVe }, FormMethod.Post, null))
+    {
+        @Html.AntiForgeryToken()
+        <button type="submit" class="btn btn-danger">
+            Xác nhận hủy toàn bộ đơn
+        </button>
+    }
+}
+else if (string.IsNullOrWhiteSpace(thongBao))
+{
+    <p class="alert alert-warning">Đơn hiện không đủ điều kiện hủy.</p>
+}
+<p style="margin-top: 15px;">
+    @Html.ActionLink("Về lịch sử đặt vé", "Index", "LichSuDatVe", null,
+        new { @class = "btn btn-default" })
+</p>

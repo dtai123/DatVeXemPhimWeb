@@ -1,0 +1,79 @@
+﻿@model System.Collections.Generic.List<DatVeXemPhimWeb.Controllers.DongLichSuDatVe>
+@using System.Globalization
+@{
+    ViewBag.Title = "Lịch sử đặt vé";
+    var vanHoa = CultureInfo.GetCultureInfo("vi-VN");
+}
+<h2>Lịch sử đặt vé</h2>
+@if (Model.Count == 0)
+{
+    <p>Tài khoản này chưa có đơn đặt vé.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    <th>Mã đơn</th>
+                    <th>Phim và rạp</th>
+                    <th>Giờ chiếu</th>
+                    <th>Tổng đơn</th>
+                    <th>Trạng thái</th>
+                    <th>Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var don in Model)
+                {
+                    <tr>
+                        <td>@don.MaDonDatVe</td>
+                        <td>
+                            <strong>@don.TenPhim</strong>
+                            <div>@don.TenRap · @don.TenPhong</div>
+                        </td>
+                        <td>@(don.BatDauLuc.ToString("HH:mm - dd/MM/yyyy", vanHoa))</td>
+                        <td>@(don.TongTien.ToString("N0", vanHoa)) đ</td>
+                        <td>
+                            @if (don.TrangThaiHienThi == 1)
+                            {
+                                <span class="label label-success">Đã thanh toán</span>
+                            }
+                            else if (don.TrangThaiHienThi == 2)
+                            {
+                                <span class="label label-default">Đã hủy</span>
+                            }
+                            else if (don.TrangThaiHienThi == 0)
+                            {
+                                <span class="label label-info">Chờ thanh toán</span>
+                            }
+                            else
+                            {
+                                <span class="label label-warning">Hết hạn giữ ghế</span>
+                            }
+                        </td>
+                        <td>
+                            @Html.ActionLink("Xem đơn", "XacNhan", "SoDoGhe",
+                                new { id = don.MaDonDatVe },
+                                new { @class = "btn btn-default btn-sm" })
+                            @if (don.TrangThaiHienThi == 1)
+                            {
+                                @Html.ActionLink("Xem vé QR", "Index", "VeDienTu",
+        new { id = don.MaDonDatVe },
+        new { @class = "btn btn-primary btn-sm" })
+
+                                @Html.ActionLink("Hủy đơn", "Index", "HuyDonDatVe",
+        new { id = don.MaDonDatVe },
+        new { @class = "btn btn-danger btn-sm" })
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+<p>
+    @Html.ActionLink("Về tài khoản", "Index", "TaiKhoan", null,
+        new { @class = "btn btn-default" })
+</p>
